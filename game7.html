@@ -1540,7 +1540,7 @@ function monScore(r){try{const st=allyStats(r);return rar(st.spec)*1e7+st.max+st
 function weakestTeam(){let w=-1,ws=1e18;P.roster.forEach((r,i)=>{if(r.dep||P.party.includes(i))return;const sc=monScore(r);if(sc<ws){ws=sc;w=i}});return w}
 function depotCheck(){if(teamCount()<=TEAMMAX)return;const w=weakestTeam();if(w<0)return;const r=P.roster[w];r.dep=1;setTimeout(()=>banner('Your team is full!',r.name+' went to the Depot, so your strongest and rarest monsters stay on your team.',3.5),3300)}
 function partyAdd(i){const r=P.roster[i];if(!r||r.dep)return;if(P.party.length<3){P.party.push(i);return}
- let w=-1,ws=1e18;P.party.forEach((j,k)=>{const sc=monScore(P.roster[j]);if(sc<ws){ws=sc;w=k}});if(w>=0&&monScore(r)>ws){const old=P.roster[P.party[w]].name;P.party[w]=i;setTimeout(()=>banner(r.name+' joined your party!','It is stronger than '+old+', so it switched in. '+old+' is still on your team.',3.5),3300)}}
+ const ns=allyStats(r);let w=-1,ws=1e18;P.party.forEach((j,k)=>{const os=allyStats(P.roster[j]);if(!(ns.max>os.max&&ns.hit>os.hit))return;const sc=monScore(P.roster[j]);if(sc<ws){ws=sc;w=k}});if(w>=0){const old=P.roster[P.party[w]].name;P.party[w]=i;setTimeout(()=>banner(r.name+' joined your party!','It has more attack and HP than '+old+', so it switched in. '+old+' is still on your team.',3.5),3300)}}
 function teamFix(){let g=0;while(teamCount()>TEAMMAX&&g++<5000){const w=weakestTeam();if(w<0)break;P.roster[w].dep=1}P.party=P.party.filter(i=>P.roster[i]&&!P.roster[i].dep)}
 // ===== capture choice after every defeated monster =====
 function capRec(e){const W=WORLDS[P.world];if(e.field!=null)return{w:P.world,fld:e.field,s:-1};const bi=W.bosses.indexOf(e.spec);if(bi>=0)return{w:P.world,b:bi,s:-1};if(e.spec===W.final)return{w:P.world,f:1,s:-1};
