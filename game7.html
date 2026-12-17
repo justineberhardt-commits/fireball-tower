@@ -1395,7 +1395,7 @@ function greatFieldDone(){return WORLDS[0].field?WORLDS[0].field.filter((f,k)=>P
 function fieldDone(){const W=WORLDS[P.world];return W.field?W.field.filter((f,k)=>P.fld&&P.fld[fk(k)]).length:0}
 function updField(){for(const f of RT.field||[]){const done=P.fld&&P.fld[fk(f.k)];f.fl.material.color.set(done?0xffd23f:0xc0392b);f.rg.visible=!done}}
 function landOf(W,i){if(i<3)return W.lands[i];const nm=[['Monster Cave','Hidden Cave','Deep Cave'],['Crystal Cave','Echo Cave','Shadow Cave']][W.name.length%2][i-3];return{type:W.deco==='reef'?'seatemple':'cave',name:nm,size:230,cave:1}}
-function unlocked(w,i){if(GAME.nicolo&&WORLDS[w].nicolo&&i===2&&greatFieldDone()<30)return false;return i>=3||i===0||(i===1&&P.boss[bossKey(w,0)])||(i===2&&P.boss[bossKey(w,0)]&&P.boss[bossKey(w,1)])}
+function unlocked(w,i){if(GAME.nicolo&&WORLDS[w].nicolo&&i===2&&greatFieldDone()<10)return false;return i>=3||i===0||(i===1&&P.boss[bossKey(w,0)])||(i===2&&P.boss[bossKey(w,0)]&&P.boss[bossKey(w,1)])}
 function atlasFigs(g){(RT.atlasFig||[]).forEach(o=>g.remove(o));RT.atlasFig=[];const W=WORLDS[P.world],nico=W.nicolo&&!P.freed;
   const at=nico?build({kind:'god',name:'Nicolo',god:GODS.nicolo,tier:0,col:'#c0392b',acc:'#ff8a1a',r:1}):build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});at.scale.setScalar(150);at.position.set(0,640,0);g.add(at);RT.atlasFig.push(at);
   if(at.userData.arm)at.userData.arm.rotation.x=-2.9;if(nico){const a2=build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});a2.scale.setScalar(150);a2.position.set(330,600,60);a2.rotation.y=-.5;g.add(a2);RT.atlasFig.push(a2)}}
@@ -1504,7 +1504,7 @@ function setHero(id){P.hero=id;const old=RT.player;const m=heroModel(id);scene.a
  RT.player.kind=m.userData.kind}
 function spawnAt(x,z){const p=RT.player;p.x=x;p.z=z;p.y=hgt(x,z);p.vy=0}
 function enterDungeon(L){
- if(GAME.nicolo&&WORLDS[P.world].nicolo&&L.i===2&&greatFieldDone()<30){toastHint('Sealed! Beat at least 30 field bosses in the Great World first ('+greatFieldDone()+' / 30 so far).');return}
+ if(GAME.nicolo&&WORLDS[P.world].nicolo&&L.i===2&&greatFieldDone()<10){toastHint('Sealed! Beat at least 10 field bosses in the Great World first ('+greatFieldDone()+' / 10 so far).');return}
  if(!unlocked(P.world,L.i)){toastHint('Sealed! Beat the '+(L.i===2?'other two bosses':'boss of the '+WORLDS[P.world].lands[L.i-1].name)+' first.');sfx('hurt');return}
  const D=makeDungeon(P.world,L.i);if(L.i>=3&&L.i<100)D.bossRoom=[-9,-9,-9,-9];D.land=L;scene.add(D.g);RT.dun=D;WG.visible=false;tw.visible=false;if(RAIN)RAIN.visible=false;
  clearEnts();for(const [x,z,k] of D.mons)makeMon(WORLDS[P.world].species[k],x,z,false,wMult());for(const [x,z,id] of D.chests)addChest(x,z,id,scene);
