@@ -465,7 +465,7 @@ Object.assign(LOOKS_X,{
  'Morvax, the Hand of Kronos':['chains:#ffd23f']});
 const W6=WORLDS.slice();
 // ================= FIREBALL TOWER 7: THE GREAT WORLD =================
-Object.assign(GAME,{key:'fbt7-save',title:'Fireball Tower 7',sub:'The Great World',heroes:null,next:null,ws:10000,
+Object.assign(GAME,{key:'fbt7-save',title:'Fireball Tower 7',sub:'The Great World',heroes:null,next:{name:'Fireball Tower 8',file:'Fireball Tower 8.html',url:'game8.html'},ws:10000,
  desc:'Every single world from Fireball Tower 4, 5 and 6 plus 3 brand-new lands (the Crystal Wastes, the Mushroom Wilds and the Coral Coast) joined into one giant world with lakes and oceans. Every land has its own tower and Elder. Climb the spiral staircase to 4 sky lands, and from there climb another staircase to the Peak of Atlas, or dive down 6 whirlpools into the Great Ocean. Find 30 bosses hiding deep in their own caves, win the Giant Middle Battle with the other heroes, then walk down into 4 brand-new Underworld worlds: the River Styx, the Fields of Asphodel, Tartarus and the Palace of Hades.'});
 const BIO=(W,name,extra)=>Object.assign({name:name||W.name,deco:W.deco,gLow:W.gLow,gHigh:W.gHigh,gAcc:W.gAcc,src:W},extra||{});
 (function(){
@@ -722,7 +722,13 @@ const plight=new T.PointLight(0xffb060,0,520,1.4);scene.add(plight);
    headY=2.2;
   }else{
    const Gd=e.god,robe=mat(Gd.robe,{r:.75}),skin=mat(0xf1c79b,{r:.7}),gold=mat(0xffd23f,{m:.6,r:.3});
-   add(ROBE(),robe,G,.62,1.3,.62,0,.65,0);
+   const GIRLS=['Ice Queen','Athena','Artemis','Siren','Hera'];
+   if(Gd.girl||GIRLS.includes(Gd.name))add(ROBE(),robe,G,.62,1.3,.62,0,.65,0);
+   else{// boys: short tunic or armor, with legs and boots
+    const arm=Gd.gear==='helmet',pants=mat(arm?0x6a6a72:new T.Color(Gd.robe).multiplyScalar(.55).getHex(),{r:.7,m:arm?.4:0}),boot=mat(0x3a2414,{r:.8});
+    add(ROBE(),robe,G,.5,.3,.5,0,1.1,0);
+    for(const sd of[-1,1]){add(CAP(3),pants,G,.15,.26,.15,sd*.19,.42,0);sph(boot,.17,.12,.22,sd*.19,.08,.05)}
+    if(arm){const pl=mat(Gd.acc||0xc0c0c0,{m:.6,r:.3});sph(pl,.48,.36,.4,0,1.36,.04);for(const sd of[-1,1])sph(pl,.2,.14,.2,sd*.44,1.62,0)}}
    const belt=add(TOR(),gold,G,.42,.42,.42,0,.98,0);belt.rotation.x=Math.PI/2;
    sph(Gd.shirt?mat(Gd.shirt,{r:.8}):robe,.46,.34,.36,0,1.38,0);
    sph(skin,.3,.3,.3,0,1.78,0);
@@ -1259,22 +1265,22 @@ const P_={
  fence:(g,r)=>{const f=SM(0x2a2a30,{m:.5});for(let i=0;i<7;i++){M3(CYL(),f,g,1.6,38,1.6,i*10-30,19,0);M3(CONE(),f,g,3,6,3,i*10-30,40,0)}M3(BOX(),f,g,68,2,2,0,30,0)},
  ghostlight:(g,r)=>{const m=M3(SPH(),SM(0x7dff9a,{e:0x7dff9a,ei:1.6,op:.8}),g,5,5,5,0,30,0);m.castShadow=false;g.userData.float=m}
 };
-const TOWNN={g:['Emberford','Pinecrest','Sandhollow','Frostvale','Mossbrook','Stonebridge','Sunhaven','Willowmere','Ashgrove'],s:['Cloudspire','Haloheim','Skyreach','Starfall','Zephyria']};
-function towns(G,W,r){RT.towns=[];const sky=W.deco==='sky',nb=W.biomes.length,step=sky?1:2,names=sky?TOWNN.s:TOWNN.g;let ni=0;
- const NT=sky?5:9;for(let k=0;k<NT;k++){let cx,cz,ok=false;for(let t=0;t<300&&!ok;t++){const a=r()*6.283,d=WS*(.15+r()*.55);cx=Math.cos(a)*d;cz=Math.sin(a)*d;ok=placeOk(cx,cz)&&!(W.water!=null&&hgt(cx,cz)<W.water+10)&&RT.towns.every(q=>Math.hypot(q.x-cx,q.z-cz)>WS*.35)&&Math.hypot(cx,cz)>900;for(let q=0;q<8&&ok;q++){const x=cx+Math.cos(q*.785)*220,z=cz+Math.sin(q*.785)*220;ok=placeOk(x,z)&&!(W.water!=null&&hgt(x,z)<W.water+8)}if(ok)for(let q=0;q<8&&ok;q++){const x=cx+Math.cos(q*.785)*380,z=cz+Math.sin(q*.785)*380;ok=placeOk(x,z)}}
+const TOWNN={g:['Emberford','Pinecrest','Sandhollow','Frostvale','Mossbrook','Stonebridge','Sunhaven','Willowmere','Ashgrove','Copperfield','Ravenhold','Brightwater','Oakenshield'],s:['Cloudspire','Haloheim','Skyreach','Starfall','Zephyria','Moonhaven','Galewind','Sunpeak','Nimbus Hollow'],o:['Coralhaven','Pearlport','Kelpwood','Shellbrook']};
+function towns(G,W,r){RT.towns=[];const sky=W.deco==='sky',sea=W.name==='The Great Ocean',nb=W.biomes.length,names=sky?TOWNN.s:sea?TOWNN.o:TOWNN.g;let ni=0;
+ const NT=sky?9:sea?4:13;for(let k=0;k<NT;k++){let cx,cz,ok=false;for(let t=0;t<300&&!ok;t++){const a=r()*6.283,d=WS*(.15+r()*.55);cx=Math.cos(a)*d;cz=Math.sin(a)*d;ok=placeOk(cx,cz)&&!(W.water!=null&&hgt(cx,cz)<W.water+10)&&RT.towns.every(q=>Math.hypot(q.x-cx,q.z-cz)>WS*(sea?.3:.24))&&Math.hypot(cx,cz)>900&&!(RT.atl&&Math.hypot(RT.atl.x-cx,RT.atl.z-cz)<1300);for(let q=0;q<8&&ok;q++){const x=cx+Math.cos(q*.785)*220,z=cz+Math.sin(q*.785)*220;ok=placeOk(x,z)&&!(W.water!=null&&hgt(x,z)<W.water+8)}if(ok)for(let q=0;q<8&&ok;q++){const x=cx+Math.cos(q*.785)*380,z=cz+Math.sin(q*.785)*380;ok=placeOk(x,z)}}
   if(!ok)continue;const b=W.biomes[Math.max(0,biomeIx(cx,cz))];const nm=names[ni++%names.length];RT.towns.push({x:cx,z:cz,r:420,name:nm});
-  const d=b.deco,wallC=sky?0xf4f1ea:d==='ice'?0x8aa0c0:d==='tomb'?0xd8b07a:d==='lava'?0x4a2a24:d==='dead'?0x4a4458:d==='reef'||d==='beach'?0xe8dcc0:0x9a7a5a,roofC=sky?0xffd23f:d==='ice'?0xe8f2ff:d==='lava'?0x2a1410:d==='dead'?0x2a2030:d==='beach'?0x2fb8c8:0xa0402a;
+  const d=b.deco,wallC=sea?0xd8e8e8:sky?0xf4f1ea:d==='ice'?0x8aa0c0:d==='tomb'?0xd8b07a:d==='lava'?0x4a2a24:d==='dead'?0x4a4458:d==='reef'||d==='beach'?0xe8dcc0:0x9a7a5a,roofC=sea?0x2fb8c8:sky?0xffd23f:d==='ice'?0xe8f2ff:d==='lava'?0x2a1410:d==='dead'?0x2a2030:d==='beach'?0x2fb8c8:0xa0402a;
   const at=(x,z,f)=>{const g=new T.Group();g.position.set(cx+x,hgt(cx+x,cz+z),cz+z);G.add(g);f(g);return g};
-  const wm=SM(wallC,{r:.8}),rm=SM(roofC,sky?{m:.5,r:.3}:{flat:1}),win=SM(0x221100,{e:0xffc861,ei:1.1}),dm=SM(0x4a2e18);
+  const wm=SM(wallC,{r:.8}),rm=SM(roofC,(sky||sea)?{m:.5,r:.3}:{flat:1}),win=SM(0x221100,{e:0xffc861,ei:1.1}),dm=SM(0x4a2e18);
   // square, fountain
   at(0,0,g=>{const pl=M3(CYL(),SM(sky?0xe8e4da:0xb8a888,{r:.9}),g,120,3,120,0,1,0);pl.castShadow=false;M3(CYL(),wm,g,26,12,26,0,6,0);M3(CYL(),SM(0x6ad1ff,{e:0x2f8fd8,ei:.4}),g,22,2,22,0,12,0);M3(CYL(),wm,g,4,26,4,0,22,0);M3(SPH(),SM(0x9af0ff,{e:0x6ad1ff,ei:1.2}),g,6,6,6,0,37,0)});
   const nH=12+Math.floor(r()*4);for(let i=0;i<nH;i++){const a=i/nH*6.283+r()*.2,dd=(i%2?300:210)+r()*50;at(Math.cos(a)*dd,Math.sin(a)*dd,g=>{g.rotation.y=-a-Math.PI/2;const big=r()<.35,w=110+r()*50,h=(big?170:100)+r()*60,dp=90+r()*30;if(big){M3(BOX(),wm,g,w*.4,h*.5,w*.4,w*.42,h+h*.25,0);M3(CONE4(),rm,g,w*.34,70,w*.34,w*.42,h*1.5+35,0).rotation.y=Math.PI/4}for(let fl=1;fl<h/60;fl++)for(const wx of[-.3,0,.3])M3(BOX(),win,g,14,18,2,w*wx,fl*60+10,dp/2+1);
-   M3(BOX(),wm,g,w,h,dp,0,h/2,0);if(sky){M3(SPH(),rm,g,w*.38,w*.32,w*.38,0,h,0);for(const sx of[-1,1])M3(CYL(),wm,g,4,h,4,sx*w*.42,h/2,dp/2+6)}else M3(CONE4(),rm,g,w*.85,50+r()*24,dp*.85,0,h+30,0).rotation.y=Math.PI/4;
+   M3(BOX(),wm,g,w,h,dp,0,h/2,0);if(sky||sea){M3(SPH(),rm,g,w*.38,w*.32,w*.38,0,h,0);for(const sx of[-1,1])M3(CYL(),wm,g,4,h,4,sx*w*.42,h/2,dp/2+6)}else M3(CONE4(),rm,g,w*.85,50+r()*24,dp*.85,0,h+30,0).rotation.y=Math.PI/4;
    M3(BOX(),dm,g,26,48,2,0,24,dp/2+1)})}
   for(let i=0;i<6;i++){const a=i/6*6.283+.26;at(Math.cos(a)*95,Math.sin(a)*95,g=>P_.lamp(g,r))}
   for(let i=0;i<3;i++){const a=r()*6.283;at(Math.cos(a)*60,Math.sin(a)*60,g=>{g.rotation.y=r()*6;M3(BOX(),SM(0x8a6a44),g,30,16,18,0,8,0);M3(BOX(),SM([0xd6283a,0x2b6fd8,0xffb000,0x3fa04a][Math.floor(r()*4)],{ds:1}),g,36,2,24,0,32,0);for(const sx of[-1,1])M3(CYL(),SM(0x5a3a1c),g,1.5,32,1.5,sx*16,16,0);for(let q=0;q<4;q++)M3(SPH(),SM([0xff5a3a,0xffd23f,0x7dff9a][q%3]),g,3,3,3,-9+q*6,18,4)})}
-  at(0,-400,g=>P_.flag(g,r));at(0,400,g=>P_.flag(g,r));if(sky)at(70,0,g=>P_.statue(g,r))}}
-function atlantis(G,r){let cx=0,cz=0;for(let t=0;t<300;t++){const a=r()*6.283,d=WS*(.3+r()*.35);cx=Math.cos(a)*d;cz=Math.sin(a)*d;let ok=placeOk(cx,cz);for(let k=0;k<8&&ok;k++)ok=placeOk(cx+Math.cos(k*.785)*380,cz+Math.sin(k*.785)*380);if(ok)break}
+  at(0,-400,g=>P_.flag(g,r));at(0,400,g=>P_.flag(g,r));if(sky||sea)at(70,0,g=>P_.statue(g,r))}}
+function atlantis(G,r){let cx=0,cz=0;const AB=WORLDS[P.world].biomes.findIndex(b=>b.atlantis);for(let t=0;t<300;t++){const a=AB>=0?(AB+.3+r()*.4)/WORLDS[P.world].biomes.length*6.283-Math.PI:r()*6.283,d=WS*(.3+r()*.35);cx=Math.cos(a)*d;cz=Math.sin(a)*d;let ok=placeOk(cx,cz);for(let k=0;k<8&&ok;k++)ok=placeOk(cx+Math.cos(k*.785)*380,cz+Math.sin(k*.785)*380);if(ok)break}
  RT.atl={x:cx,z:cz,r:520};const mb=SM(0xd8e8e8,{r:.6}),gd=SM(0xffd23f,{m:.6,r:.3,e:0x6a5a10,ei:.3}),tq=SM(0x2fb8c8,{r:.4,e:0x0a5a6a,ei:.4}),glow=SM(0x9af0ff,{e:0x6ad1ff,ei:1.6});
  const at=(x,z,f)=>{const g=new T.Group();g.position.set(cx+x,hgt(cx+x,cz+z),cz+z);G.add(g);f(g);return g};
  // central palace with golden dome
@@ -1295,7 +1301,7 @@ function atlantis(G,r){let cx=0,cz=0;for(let t=0;t<300;t++){const a=r()*6.283,d=
  for(let i=0;i<40;i++){const a=r()*6.283,d=150+r()*360;at(Math.cos(a)*d,Math.sin(a)*d,g=>P_.coral(g,r))}
 }
 function worldProps(G,W,r){
- if(W.biomes&&!W._inner){W.biomes.forEach((b,k)=>{SCAT_F=(x,z)=>biomeIx(x,z)===k;worldProps(G,Object.assign({},W,{deco:b.deco,biomes:null,_inner:1,_sc:b.sc||1.05}),r)});SCAT_F=null;if(W.name==='The Great Ocean'&&!RT.surf)atlantis(G,r);if(W.name==='The Great World'||W.deco==='sky')towns(G,W,r);
+ if(W.biomes&&!W._inner){W.biomes.forEach((b,k)=>{SCAT_F=(x,z)=>biomeIx(x,z)===k;worldProps(G,Object.assign({},W,{deco:b.deco,biomes:null,_inner:1,_sc:b.sc||1.05}),r)});SCAT_F=null;if(W.name==='The Great Ocean'&&!RT.surf)atlantis(G,r);if(W.name==='The Great World'||W.deco==='sky'||(W.name==='The Great Ocean'&&!RT.surf))towns(G,W,r);
   const mc=SM(0x6a6a6a,{flat:1});for(let i=0;i<70;i++){const a=i/70*6.283,d=WS+80+r()*120,x=Math.cos(a)*d,z=Math.sin(a)*d,h=260+r()*260,rad=220+r()*140;M3(CONE7(),mc,G,rad,h,rad,x,h/2+hgt(x,z)-40,z).rotation.y=r()*3}return}
  const S_=(n,f,...a)=>scatter(G,r,Math.round(n*1.8*(W._sc||1)),(g,rr)=>P_[f](g,rr,...a));
  if(W.deco==='tomb'){S_(70,'rock',0xb08a5e);S_(45,'cactus');S_(18,'palm');S_(22,'ruin');S_(10,'obelisk');S_(25,'bones');S_(14,'campfire');S_(14,'flag');S_(14,'deadtree');S_(8,'tent')}
@@ -1435,8 +1441,8 @@ function loadWorld(w,surf){RT.atl=null;RT.towns=[];
   RT.btow.push({x,z,name:b.name,ex:x+90,ez:z+90})})}
  if(W.atlas&&!RT.surf){const ax=0,az=-1500,g=new T.Group();g.position.set(ax,hgt(ax,az),az);WG.add(g);
   const mt=M3(CONE7(),SM(0x6a6a70,{flat:1}),g,700,700,700,0,330,0);M3(CONE7(),SM(0xffffff,{flat:1}),g,230,230,230,0,560,0);
-  const at=build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});at.scale.setScalar(150);at.position.set(0,640,0);g.add(at);
-  if(at.userData.arm)at.userData.arm.rotation.x=-2.9;const sky=M3(SPH(),SM(0x2a4aa8,{e:0x1a2a6a,ei:.6}),g,260,260,260,0,1240,0);
+  const nico=W.nicolo&&!P.freed,at=nico?build({kind:'god',name:'Nicolo',god:GODS.nicolo,tier:0,col:'#c0392b',acc:'#ff8a1a',r:1}):build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});at.scale.setScalar(150);at.position.set(0,640,0);g.add(at);
+  if(at.userData.arm)at.userData.arm.rotation.x=-2.9;if(nico){const a2=build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});a2.scale.setScalar(110);a2.position.set(300,600,60);a2.rotation.y=-.5;g.add(a2)}const sky=M3(SPH(),SM(0x2a4aa8,{e:0x1a2a6a,ei:.6}),g,260,260,260,0,1240,0);
   for(let i=0;i<40;i++){const a=Math.random()*6.283,b=Math.random()*3.14;M3(SPH(),SM(0xffffff,{e:0xffffff,ei:2}),g,8,8,8,Math.cos(a)*Math.sin(b)*262,1240+Math.cos(b)*262,Math.sin(a)*Math.sin(b)*262)}}
  RT.whirls=[];if(W.whirls&&!RT.surf)W.whirls.forEach(wh=>{const nb=W.biomes.length,a=(wh.b+.5+(wh.o||0))/nb*2*Math.PI-Math.PI;let d=WS*.55,x=Math.cos(a)*d,z=Math.sin(a)*d;const g=new T.Group();g.position.set(x,hgt(x,z)+2,z);WG.add(g);
   for(let i=0;i<7;i++){const t=M3(new T.TorusGeometry(26+i*16,4,8,40),SM(i%2?0x6ad1ff:0x2a8fd8,{e:0x2a6aa0,ei:.6,op:.8}),g,1,1,1,0,2+i*2,0);t.rotation.x=Math.PI/2}M3(new T.CircleGeometry(24,24),SM(0x04121e),g,1,1,1,0,1,0).rotation.x=-Math.PI/2;
@@ -1486,7 +1492,7 @@ function spawnOver(){
  const W=WORLDS[P.world],pl=RT.player;if(RT.mons.filter(e=>!e.boss).length>=(WS>4000?20:16))return;
  for(let t=0;t<8;t++){const a=Math.random()*6.283,d=WS>4000?650+Math.random()*1000:550+Math.random()*450,x=pl.x+Math.cos(a)*d,z=pl.z+Math.sin(a)*d;
   if(Math.hypot(x,z)<560||Math.hypot(x,z)>WS-150)continue;if(LANDS.some(L=>Math.hypot(x-L.x,z-L.z)<L.half+60))continue;
-  const bb=biomeAt(x,z);const L2=bb?bb.sp.map(i=>W.species[i]):RT.W&&RT.W.spawn?RT.W.spawn.map(i=>W.species[i]):W.species;let tw=0;for(const q of L2)tw+=RARW[rar(q)];let rv=Math.random()*tw,sp=L2[L2.length-1];for(const q of L2){rv-=RARW[rar(q)];if(rv<=0){sp=q;break}}makeMon(sp,x,z,false,MULT[P.world]*(1+Math.hypot(x,z)/5000)*RARM[rar(sp)]);return}
+  const bb=biomeAt(x,z);const L2=bb?bb.sp.concat(W.roam||[]).map(i=>W.species[i]):RT.W&&RT.W.spawn?RT.W.spawn.map(i=>W.species[i]):W.species;let tw=0;for(const q of L2)tw+=RARW[rar(q)];let rv=Math.random()*tw,sp=L2[L2.length-1];for(const q of L2){rv-=RARW[rar(q)];if(rv<=0){sp=q;break}}makeMon(sp,x,z,false,MULT[P.world]*(1+Math.hypot(x,z)/5000)*RARM[rar(sp)]);return}
 }
 // ================= PLAYER =================
 function setHero(id){P.hero=id;const old=RT.player;const m=heroModel(id);scene.add(m);
@@ -1581,7 +1587,7 @@ function startFinal(){const W=WORLDS[P.world],m=wMult();RT.fb={mons:[],n:0};
   e.m=heroModel(h.id);const ring=M3(new T.TorusGeometry(26,2,6,24),SM(0xffd23f,{e:0xffd23f,ei:1.2}),e.m,1,1,1,0,2,0);ring.rotation.x=Math.PI/2;scene.add(e.m);RT.allies.push(e)});
   banner('THE GIANT MIDDLE BATTLE!','The other heroes are fighting on YOUR side! Beat '+W.final.name+'!',5);sfx('boss');return}
  banner('FINAL BATTLE!','Every monster in '+W.name+' is charging the tower, and '+W.final.name+' is coming!',4);sfx('boss')}
-function finishFinal(){const w=P.world;RT.fb=null;P.fin[w]=1;P.maxWorld=Math.max(P.maxWorld,Math.min(WORLDS.length-1,WORLDS[w].nextIdx??w+1));const bonus=Math.round(200*MULT[w]);P.coins+=bonus;
+function finishFinal(){const w=P.world;RT.fb=null;P.fin[w]=1;if(WORLDS[w].nicolo&&!P.freed){P.freed=1;setTimeout(()=>banner('You freed Nicolo!','Atlas takes the sky back, and Nicolo is free! Visit the Peak again to see Atlas holding up the sky.',7),4500)}P.maxWorld=Math.max(P.maxWorld,Math.min(WORLDS.length-1,WORLDS[w].nextIdx??w+1));const bonus=Math.round(200*MULT[w]);P.coins+=bonus;
  const last=w===WORLDS.length-1||WORLDS[w].noPortal;banner('You won the Final Battle!',(WORLDS[w].noPortal?'You conquered '+WORLDS[w].name+'!':!last?'A portal to '+WORLDS[WORLDS[w].nextIdx??w+1].name+' opened at the tower!':GAME.next?(allScouted()?'A portal to '+GAME.next.name+' opened at the tower!':'Scout all 20 monsters in this world ('+scoutedCount()+' of '+needList().length+') to open the portal to '+GAME.next.name+'!'):'You beat the whole game!')+' +'+bonus+' coins',5);sfx('level');updLocks();save()}
 function bossDown(e){const D=RT.dun;const key=bossKey(P.world,D.i);P.boss[key]=true;const sp=e.spec.spell;let msg='';
  if(sp&&!P.spells.includes(sp)){P.spells.push(sp);msg='New spell: '+SPELLS[sp].name+'! ';}
@@ -1593,7 +1599,7 @@ function hurtTarget(t,d){if(t===RT.player){if(RT.godT>0)return;t.hp-=d;RT.shake=
 function playerDown(){const p=RT.player;p.hp=0;sfx('lose');banner('You were defeated!','Back to the tower. You dropped some coins.',3);P.coins=Math.floor(P.coins*.9);
  RT.respawnT=2.2}
 // ================= ALLIES =================
-function allyStats(rec){const bo=rec.b!=null||!!rec.f||rec.fld!=null,spec=rec.fld!=null?WORLDS[rec.w].field[rec.fld].spec:rec.f?WORLDS[rec.w].final:bo?WORLDS[rec.w].bosses[rec.b]:WORLDS[rec.w].species[rec.s],B=BASE[spec.kind];return{max:B.hp*(spec.hp||1)*MULT[rec.w]*2.2*(bo?4:RARM[rar(spec)]),hit:B.hit*(spec.hit||1)*Math.pow(MULT[rec.w],.85)*(bo?2.5:RARM[rar(spec)])*(1+.2*P.up.team)*(1+.06*(P.lvl-1)),spec,B}}
+function allyStats(rec){const bo=rec.b!=null||!!rec.f||rec.fld!=null,spec=rec.fld!=null?WORLDS[rec.w].field[rec.fld].spec:rec.f?WORLDS[rec.w].final:bo?WORLDS[rec.w].bosses[rec.b]:WORLDS[rec.w].species[rec.s],B=BASE[spec.kind];return{max:B.hp*(spec.hp||1)*MULT[rec.w]*2.2*(bo?4:RARM[rar(spec)]),hit:B.hit*(spec.hit||1)*Math.pow(MULT[rec.w],.85)*(bo?2.5:RARM[rar(spec)])*(spec.kind==="dragon"&&!bo?1.4:1)*(1+.2*P.up.team)*(1+.06*(P.lvl-1)),spec,B}}
 function syncAllies(){for(const a of RT.allies)a.m.removeFromParent();RT.allies=[];const p=RT.player;
  P.party.forEach((idx,k)=>{const rec=P.roster[idx];if(!rec||(rec.hp!=null&&rec.hp<=0))return;const st=allyStats(rec),spec=st.spec;
   const e={rec,spec,name:spec.name,kind:spec.kind,tier:spec.tier||0,col:spec.col,acc:spec.acc,horns:spec.horns,hydra:spec.hydra,cyclops:spec.cyclops,god:spec.god?GODS[spec.god]:null,r:st.B.r*(spec.r||1),x:p.x+(k-1)*60,z:p.z-60,y:p.y,wob:k,fl:0,swing:0,cdT:0};
@@ -1920,7 +1926,7 @@ $('saveB').onclick=()=>{if(!$('title').hidden)return;save();toastHint('Game save
 $('mtabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;mtab=b.dataset.t;for(const x of $('mtabs').children)x.classList.toggle('on',x===b);renderMenu()});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderMenu(){const B=$('mbody');let h='';
- if(mtab==='team'||mtab==='dep'){const dep=mtab==='dep',tc=teamCount();h=(dep?'<p class="small">The Depot keeps every monster that does not fit on your team. Your team can hold '+TEAMMAX+' monsters, and the strongest and rarest ones stay on it. Team: <b>'+tc+' / '+TEAMMAX+'</b> · Depot: <b>'+(P.roster.length-tc)+'</b></p>':'<p class="small">Team: <b>'+tc+' / '+TEAMMAX+'</b> monsters. Your party is up to 3 monsters that follow you and fight. Tap a monster to add it to your party or take it out. Extra monsters go to the Depot. Heal fainted monsters at the tower.</p>')+'<div class="grid">'+
+ if(mtab==='team'||mtab==='dep'){const dep=mtab==='dep',tc=teamCount();h=(dep?'<p class="small">The Depot keeps every monster that does not fit on your team. Your team can hold '+TEAMMAX+' monsters, and the strongest and rarest ones stay on it. Team: <b>'+tc+' / '+TEAMMAX+'</b> · Depot: <b>'+(P.roster.length-tc)+'</b></p>':(tc?'<p><button data-eb="1" style="font-size:17px">⭐ Equip best</button> <span class="small">Puts your 3 strongest monsters in your party.</span></p>':'')+'<p class="small">Team: <b>'+tc+' / '+TEAMMAX+'</b> monsters. Your party is up to 3 monsters that follow you and fight. Tap a monster to add it to your party or take it out. Extra monsters go to the Depot. Heal fainted monsters at the tower.</p>')+'<div class="grid">'+
   (P.roster.some(r=>!!r.dep===dep)?P.roster.map((r,i)=>{if(!!r.dep!==dep)return '';const st=allyStats(r),inP=P.party.includes(i),hp=r.hp==null?st.max:r.hp;return `<div class="it mon">${picTag(st.spec,1)}<b>${esc(r.name)}</b><span class="small">${rarTag(st.spec)} · From ${esc(WORLDS[r.w].name)} · ${hp<=0?'Fainted':'Health '+Math.ceil(hp)+' / '+Math.ceil(st.max)} · Attack ${Math.round(st.hit)}</span>${dep?`<button data-mt="${i}" ${tc>=TEAMMAX?'title="Swaps out your weakest team monster"':''}>${tc>=TEAMMAX?'Swap onto team':'Move to team'}</button>`:`<button data-p="${i}" class="${inP?'ghost':''}">${inP?'Take out of party':'Add to party'}</button><button data-dp="${i}" class="ghost">Send to Depot</button>`}</div>`}).join(''):dep?'<p>The Depot is empty. When your team has '+TEAMMAX+' monsters, new ones come here.</p>':'<p>No monsters yet! Beat a monster and choose Yes to capture it.</p>')+'</div>'}
  if(mtab==='mon'){BOOKL.length=0;h='<p class="small">Tap a monster you have found to spin it around and see every side.</p>'+WORLDS.map((W,w)=>`<h3 style="font-size:22px;color:var(--gold);margin:10px 0 6px">${esc(W.name)} · ${W.species.filter(s=>P.scouted[s.name]).length} / ${W.species.length} scouted</h3><div class="grid">`+W.species.concat(W.bosses,W.final?[W.final]:[]).map((s,i)=>{const bo=i>=W.species.length,sv=P.seen[s.name]||P.scouted[s.name];if(sv){BOOKL.push(s)}return `<div class="it mon" ${sv?'data-sv="'+(BOOKL.length-1)+'" style="cursor:pointer"':''}>${picTag(s,sv)}<b>${sv?esc(s.name):'???'}</b><span class="small">${rarTag(s)}${bo?' · Boss':''}</span><span class="small" style="font-weight:800;color:${P.scouted[s.name]?'#5fd35f':'#8a93a6'}">${P.scouted[s.name]?'✓ Captured':'Not captured'}</span></div>`}).join('')+'</div>').join('')}
  if(mtab==='up'){h='<p class="small">Spend coins to make your hero stronger. You have <b style="color:var(--gold)">'+P.coins+'</b> coins.</p><div class="grid">'+UPS.map(u=>{const c=Math.round(u.cost*Math.pow(1.5,P.up[u.k]));return `<div class="it"><b>${u.name}</b><span class="small">${u.desc} · level ${P.up[u.k]}</span><button data-u="${u.k}" ${P.coins<c?'disabled':''}>${c} coins</button></div>`}).join('')+`<div class="it"><b>Potion</b><span class="small">Heals you and your team. Press H.</span><button data-u="pot" ${P.coins<30*(1+P.world)?'disabled':''}>${30*(1+P.world)} coins</button></div></div>`}
@@ -1930,6 +1936,7 @@ function renderMenu(){const B=$('mbody');let h='';
  if(mtab==='hero'){h='<div class="heroes">'+HL.map(x=>`<button data-h="${x.id}" class="${x.id===P.hero?'on':''}">${esc(x.name)}<span>${esc(x.from)}</span></button>`).join('')+'</div>'}
  B.innerHTML=h;
  B.onclick=e=>{const cv=e.target.closest('[data-sv]');if(cv){openViewer(BOOKL[+cv.dataset.sv]);return}const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.eb!=null){const ids=P.roster.map((r,i)=>i).filter(i=>!P.roster[i].dep).sort((x,y)=>monScore(P.roster[y])-monScore(P.roster[x])).slice(0,3);P.party=ids;syncAllies();save();toastHint('Your 3 strongest monsters are now in your party!')}
   if(b.dataset.dp!=null){const i=+b.dataset.dp;P.roster[i].dep=1;P.party=P.party.filter(x=>x!==i);syncAllies();save()}
   if(b.dataset.mt!=null){const i=+b.dataset.mt;P.roster[i].dep=0;if(teamCount()>TEAMMAX){const w=weakestTeam();if(w>=0&&w!==i)P.roster[w].dep=1;else P.roster[i].dep=1}save()}
   if(b.dataset.p!=null){const i=+b.dataset.p,k=P.party.indexOf(i);if(k>=0)P.party.splice(k,1);else{if(P.party.length>=3)P.party.shift();P.party.push(i)}syncAllies()}
@@ -1981,18 +1988,18 @@ function renderHeroes(){$('heroList').innerHTML=HL.map(x=>`<button data-h="${x.i
 $('heroList').onclick=e=>{const b=e.target.closest('button[data-h]');if(!b)return;pick=+b.dataset.h;renderHeroes();setHero(pick)};
 renderHeroes();
 $('startB').textContent=P.started?'Continue':'Play';
-if(GAME.key==='fbt7-save'){$('impB').hidden=false;$('impB').onclick=()=>{
+if(GAME.key==='fbt7-save'||GAME.key==='fbt8-save'){if(GAME.key==='fbt8-save')$('impB').textContent='Bring my progress from 4, 5, 6 and 7';$('impB').hidden=false;$('impB').onclick=()=>{
  const all=[];for(const W of WORLDS.map((W,i)=>[W,i]))all.push(W);let got=0,mons=0,lv=P.lvl;
  const find=nm=>{for(let w=0;w<WORLDS.length;w++){const W=WORLDS[w];let s=W.species.findIndex(x=>x.name===nm);if(s>=0)return{w,s};let b=W.bosses.findIndex(x=>x.name===nm);if(b>=0)return{w,b,s:-1};if(W.field){let f=W.field.findIndex(x=>x.spec.name===nm);if(f>=0)return{w,fld:f,s:-1}}if(W.final&&W.final.name===nm)return{w,f:1,s:-1}}return null};
- for(const k of['fbt4-save','fbt5-save','fbt6-save']){let o=null;try{o=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}if(!o)continue;got++;
+ for(const k of['fbt4-save','fbt5-save','fbt6-save','fbt7-save'].filter(k=>k!==GAME.key)){let o=null;try{o=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}if(!o)continue;got++;
   P.lvl=Math.max(P.lvl,o.lvl||1);if((o.lvl||1)>=P.lvl)P.xp=Math.max(P.xp,o.xp||0);P.coins+=o.coins||0;P.pots+=o.pots||0;
   for(const u in o.up||{})P.up[u]=Math.max(P.up[u]||0,o.up[u]);for(const sp of o.spells||[])if(SPELLS[sp]&&!P.spells.includes(sp))P.spells.push(sp);
   Object.assign(P.seen,o.seen||{});Object.assign(P.scouted,o.scouted||{});
   for(const r of o.roster||[]){const m=find(r.name);if(!m)continue;if(P.roster.some(q=>q.name===r.name))continue;P.roster.push(Object.assign({name:r.name,hp:null},m));mons++}}
- if(!got){toastHint('No saved games from 4, 5 or 6 were found in this browser.');return}
+ if(!got){toastHint('No saved games from the earlier Fireball Towers were found in this browser.');return}
  while(P.party.length<3&&P.party.length<P.roster.length)P.party.push(P.party.length);teamFix();save();$('impB').disabled=true;$('impB').textContent='Progress brought over!';
  toastHint('Brought over level '+P.lvl+', '+mons+' monsters, your spells, upgrades and coins!')}}
-$('startB').onclick=()=>{au();teamFix();$('title').hidden=true;P.started=true;S.running=true;setHero(pick);hud();save();if(!RT.seenIntro){RT.seenIntro=1;banner(WORLDS[P.world].name,'You got a watering can! Water the Roots of Recreation.',4)}};
+$('startB').onclick=()=>{au();teamFix();$('title').hidden=true;P.started=true;S.running=true;setHero(pick);hud();save();if(GAME.story&&!P.storySeen){P.storySeen=1;RT.seenIntro=1;banner(GAME.story[0],GAME.story[1],8)}else if(!RT.seenIntro){RT.seenIntro=1;banner(WORLDS[P.world].name,'You got a watering can! Water the Roots of Recreation.',4)}};
 // ================= LOOP =================
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
