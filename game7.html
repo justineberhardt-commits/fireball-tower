@@ -1390,10 +1390,15 @@ function canStand(x,z,rad){return walkable(x-rad,z-rad)&&walkable(x+rad,z-rad)&&
 // ================= WORLD LOAD =================
 let SKYP=null,WHIRL=null,BACKP=null,WG=null,LANDS=[],ELDER=null,PORTAL=null,RAIN=null,skyTex={},ROOTS=[];
 function bossKey(w,i){return w+'-'+i}
-function fieldDone(){const W=WORLDS[P.world];return W.field?W.field.filter((f,k)=>P.fld&&P.fld[k]).length:0}
-function updField(){for(const f of RT.field||[]){const done=P.fld&&P.fld[f.k];f.fl.material.color.set(done?0xffd23f:0xc0392b);f.rg.visible=!done}}
+function fk(k){return P.world?P.world+':'+k:k}
+function greatFieldDone(){return WORLDS[0].field?WORLDS[0].field.filter((f,k)=>P.fld&&P.fld[k]).length:0}
+function fieldDone(){const W=WORLDS[P.world];return W.field?W.field.filter((f,k)=>P.fld&&P.fld[fk(k)]).length:0}
+function updField(){for(const f of RT.field||[]){const done=P.fld&&P.fld[fk(f.k)];f.fl.material.color.set(done?0xffd23f:0xc0392b);f.rg.visible=!done}}
 function landOf(W,i){if(i<3)return W.lands[i];const nm=[['Monster Cave','Hidden Cave','Deep Cave'],['Crystal Cave','Echo Cave','Shadow Cave']][W.name.length%2][i-3];return{type:W.deco==='reef'?'seatemple':'cave',name:nm,size:230,cave:1}}
-function unlocked(w,i){return i>=3||i===0||(i===1&&P.boss[bossKey(w,0)])||(i===2&&P.boss[bossKey(w,0)]&&P.boss[bossKey(w,1)])}
+function unlocked(w,i){if(GAME.nicolo&&WORLDS[w].nicolo&&i===2&&greatFieldDone()<30)return false;return i>=3||i===0||(i===1&&P.boss[bossKey(w,0)])||(i===2&&P.boss[bossKey(w,0)]&&P.boss[bossKey(w,1)])}
+function atlasFigs(g){(RT.atlasFig||[]).forEach(o=>g.remove(o));RT.atlasFig=[];const W=WORLDS[P.world],nico=W.nicolo&&!P.freed;
+  const at=nico?build({kind:'god',name:'Nicolo',god:GODS.nicolo,tier:0,col:'#c0392b',acc:'#ff8a1a',r:1}):build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});at.scale.setScalar(150);at.position.set(0,640,0);g.add(at);RT.atlasFig.push(at);
+  if(at.userData.arm)at.userData.arm.rotation.x=-2.9;if(nico){const a2=build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});a2.scale.setScalar(150);a2.position.set(330,600,60);a2.rotation.y=-.5;g.add(a2);RT.atlasFig.push(a2)}}
 function loadWorld(w,surf){RT.atl=null;RT.towns=[];
  P.world=w;RT.surf=!!surf&&!!WORLDS[w].surf;P.surf=RT.surf;const W=RT.W=RT.surf?Object.assign({},WORLDS[w],WORLDS[w].surf):WORLDS[w];setWS(W.ws||GAME.ws||3300);clearEnts();
  if(WG){scene.remove(WG);}
@@ -1439,10 +1444,9 @@ function loadWorld(w,surf){RT.atl=null;RT.towns=[];
   const g=new T.Group();g.position.set(x,hgt(x,z),z);WG.add(g);const tm=towers[TI[b.deco]??5].clone();tm.visible=true;tm.position.set(0,0,0);tm.scale.multiplyScalar(.6);g.add(tm);
   const pl=M3(CYL(),SM(0xd9c9a3,{r:.9}),g,190,2,190,0,0,0);pl.castShadow=false;const el=ELDER.clone();el.position.set(90,0,90);g.add(el);
   RT.btow.push({x,z,name:b.name,ex:x+90,ez:z+90})})}
- if(W.atlas&&!RT.surf){const ax=0,az=-1500,g=new T.Group();g.position.set(ax,hgt(ax,az),az);WG.add(g);
+ RT.atlasG=null;if(W.atlas&&!RT.surf){const ax=0,az=-1500,g=new T.Group();g.position.set(ax,hgt(ax,az),az);WG.add(g);
   const mt=M3(CONE7(),SM(0x6a6a70,{flat:1}),g,700,700,700,0,330,0);M3(CONE7(),SM(0xffffff,{flat:1}),g,230,230,230,0,560,0);
-  const nico=W.nicolo&&!P.freed,at=nico?build({kind:'god',name:'Nicolo',god:GODS.nicolo,tier:0,col:'#c0392b',acc:'#ff8a1a',r:1}):build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});at.scale.setScalar(150);at.position.set(0,640,0);g.add(at);
-  if(at.userData.arm)at.userData.arm.rotation.x=-2.9;if(nico){const a2=build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});a2.scale.setScalar(110);a2.position.set(300,600,60);a2.rotation.y=-.5;g.add(a2)}const sky=M3(SPH(),SM(0x2a4aa8,{e:0x1a2a6a,ei:.6}),g,260,260,260,0,1240,0);
+  RT.atlasG=g;atlasFigs(g);const sky=M3(SPH(),SM(0x2a4aa8,{e:0x1a2a6a,ei:.6}),g,260,260,260,0,1240,0);
   for(let i=0;i<40;i++){const a=Math.random()*6.283,b=Math.random()*3.14;M3(SPH(),SM(0xffffff,{e:0xffffff,ei:2}),g,8,8,8,Math.cos(a)*Math.sin(b)*262,1240+Math.cos(b)*262,Math.sin(a)*Math.sin(b)*262)}}
  RT.whirls=[];if(W.whirls&&!RT.surf)W.whirls.forEach(wh=>{const nb=W.biomes.length,a=(wh.b+.5+(wh.o||0))/nb*2*Math.PI-Math.PI;let d=WS*.55,x=Math.cos(a)*d,z=Math.sin(a)*d;const g=new T.Group();g.position.set(x,hgt(x,z)+2,z);WG.add(g);
   for(let i=0;i<7;i++){const t=M3(new T.TorusGeometry(26+i*16,4,8,40),SM(i%2?0x6ad1ff:0x2a8fd8,{e:0x2a6aa0,ei:.6,op:.8}),g,1,1,1,0,2+i*2,0);t.rotation.x=Math.PI/2}M3(new T.CircleGeometry(24,24),SM(0x04121e),g,1,1,1,0,1,0).rotation.x=-Math.PI/2;
@@ -1500,10 +1504,11 @@ function setHero(id){P.hero=id;const old=RT.player;const m=heroModel(id);scene.a
  RT.player.kind=m.userData.kind}
 function spawnAt(x,z){const p=RT.player;p.x=x;p.z=z;p.y=hgt(x,z);p.vy=0}
 function enterDungeon(L){
+ if(GAME.nicolo&&WORLDS[P.world].nicolo&&L.i===2&&greatFieldDone()<30){toastHint('Sealed! Beat at least 30 field bosses in the Great World first ('+greatFieldDone()+' / 30 so far).');return}
  if(!unlocked(P.world,L.i)){toastHint('Sealed! Beat the '+(L.i===2?'other two bosses':'boss of the '+WORLDS[P.world].lands[L.i-1].name)+' first.');sfx('hurt');return}
  const D=makeDungeon(P.world,L.i);if(L.i>=3&&L.i<100)D.bossRoom=[-9,-9,-9,-9];D.land=L;scene.add(D.g);RT.dun=D;WG.visible=false;tw.visible=false;if(RAIN)RAIN.visible=false;
  clearEnts();for(const [x,z,k] of D.mons)makeMon(WORLDS[P.world].species[k],x,z,false,wMult());for(const [x,z,id] of D.chests)addChest(x,z,id,scene);
- spawnAt(D.entry[0],D.entry[1]);RT.bossSpawned=false;setEnv();banner(L.name,L.i>=100?(P.fld[L.i-100]?'You already beat this boss. Explore for treasure!':'A field boss waits at the end of this cave!'):L.i>=3?'Explore the cave! Beat the monsters and find the treasure.':'Find the boss! Step on the blue circle to leave.');sfx('rumble');
+ spawnAt(D.entry[0],D.entry[1]);RT.bossSpawned=false;setEnv();banner(L.name,L.i>=100?(P.fld[fk(L.i-100)]?'You already beat this boss. Explore for treasure!':'A field boss waits at the end of this cave!'):L.i>=3?'Explore the cave! Beat the monsters and find the treasure.':'Find the boss! Step on the blue circle to leave.');sfx('rumble');
 }
 function leaveDungeon(){const D=RT.dun;if(!D)return;scene.remove(D.g);RT.dun=null;clearEnts();WG.visible=true;tw.visible=true;if(RAIN)RAIN.visible=!!WORLDS[P.world].rain;
  loadChestsOver();const L=D.land;const a=Math.atan2(L.door[0]-L.x,L.door[1]-L.z);spawnAt(L.door[0]+Math.sin(a)*40,L.door[1]+Math.cos(a)*40);setEnv();updLocks();save()}
@@ -1534,10 +1539,11 @@ function killMon(e,src){
  const coins=Math.round((e.boss?150:2+Math.random()*4)*MULT[P.world]);P.coins+=coins;
  for(const k of P.spells)RT.charge[k]=Math.min(SPELLS[k].need*(1),(RT.charge[k]||0)+(e.boss?6:1));
  if(!e.boss)qEvent('kill');
- if(e.field!=null){P.fld[e.field]=1;updField();RT.bossE=null;$('boss').hidden=true;const sp=e.spec.spell;let msg=fieldDone()+' of '+WORLDS[P.world].field.length+' field bosses beaten!';if(sp&&SPELLS[sp]&&!P.spells.includes(sp)){P.spells.push(sp);RT.charge[sp]=0;msg+=' New spell: '+SPELLS[sp].name+'!'}
+ if(e.field!=null){P.fld[fk(e.field)]=1;updField();RT.bossE=null;$('boss').hidden=true;const sp=e.spec.spell;let msg=fieldDone()+' of '+WORLDS[P.world].field.length+' field bosses beaten!';if(sp&&SPELLS[sp]&&!P.spells.includes(sp)){P.spells.push(sp);RT.charge[sp]=0;msg+=' New spell: '+SPELLS[sp].name+'!'}
   if(fieldDone()>=WORLDS[P.world].field.length)msg='All field bosses beaten! Go to the tower for the GIANT MIDDLE BATTLE!';setTimeout(()=>banner(e.name+' defeated!',msg,4),400);save()}
  else if(e.boss&&!e.fb)bossDown(e);
  if(e.fbBoss){RT.bossE=null;$('boss').hidden=true}
+ if(GAME.nicolo&&!P.freed&&e.spec&&e.spec.name==='Atlas, Holder of the Sky')setTimeout(freeNicolo,1500);
  offerCap(e);
 }
 // ===== team limit 50, extras go to the Depot =====
@@ -1552,6 +1558,7 @@ function teamFix(){let g=0;while(teamCount()>TEAMMAX&&g++<5000){const w=weakestT
 function capRec(e){const W=WORLDS[P.world];if(e.field!=null)return{w:P.world,fld:e.field,s:-1};const bi=W.bosses.indexOf(e.spec);if(bi>=0)return{w:P.world,b:bi,s:-1};if(e.spec===W.final)return{w:P.world,f:1,s:-1};
  for(let w=0;w<WORLDS.length;w++){const k=WORLDS[(P.world+w)%WORLDS.length].species.indexOf(e.spec);if(k>=0)return{w:(P.world+w)%WORLDS.length,s:k}}
  for(let w=0;w<WORLDS.length;w++){const k=WORLDS[w].bosses.indexOf(e.spec);if(k>=0)return{w,b:k,s:-1}}return null}
+function freeNicolo(){P.freed=1;if(RT.atlasG)atlasFigs(RT.atlasG);banner('You beat Atlas! Nicolo is free!','Atlas takes the sky back... but Kronos grabs Nicolo and drags him down to Tartarus! Win the Giant Middle Battle in the Great World to open the Underworld.',9);sfx('level');updLocks();save()}
 function haveMon(n){return P.roster.some(r=>r.name===n)}
 function offerCap(e){if(haveMon(e.name))return;const rec=capRec(e);if(!rec)return;let o=$('capO');if(!o){o=document.createElement('div');o.id='capO';o.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(20,24,40,.94);border:3px solid #ffd23f;border-radius:16px;padding:14px 22px;color:#fff;font:600 17px system-ui;z-index:50;flex-direction:column;align-items:center';for(const ev of['pointerdown','mousedown','mouseup','click','touchstart'])o.addEventListener(ev,q=>q.stopPropagation());document.body.appendChild(o)}
  const tok=(RT.capTok||0)+1;RT.capTok=tok;RT.cap={rec,name:e.name,spec:e.spec,boss:!!e.boss};
@@ -1578,7 +1585,7 @@ function enemySpells(dt){const p=RT.player;
   if(w.t<=0){scene.remove(w.d,w.rg);w.d.material.dispose();w.rg.material.dispose();EW.splice(i,1);burst3(w.x,hgt(w.x,w.z)+20,w.z,w.col,18,220);ring3(w.x,w.z,w.r,w.col,.5);
    if(Math.hypot(p.x-w.x,p.z-w.z)<w.r+18)hurtTarget(p,w.dmg);for(const a of RT.allies.slice())if(Math.hypot(a.x-w.x,a.z-w.z)<w.r+a.r)hurtTarget(a,w.dmg*.7)}}}
 function clearWarn(){for(const w of EW){scene.remove(w.d,w.rg)}EW.length=0}
-function finReady(){return !RT.dun&&!RT.fb&&(!WORLDS[P.world].surf||RT.surf)&&(WORLDS[P.world].field?fieldDone()>=WORLDS[P.world].field.length:!!P.boss[bossKey(P.world,2)])&&!P.fin[P.world]}
+function finReady(){if(GAME.nicolo&&P.world===0&&!P.freed)return false;return !RT.dun&&!RT.fb&&(!WORLDS[P.world].surf||RT.surf)&&(WORLDS[P.world].field?fieldDone()>=WORLDS[P.world].field.length:!!P.boss[bossKey(P.world,2)])&&!P.fin[P.world]}
 function startFinal(){const W=WORLDS[P.world],m=wMult();RT.fb={mons:[],n:0};
  const LS=W.field?Array.from({length:30},()=>W.species[Math.floor(Math.random()*W.species.length)]):W.species;
  LS.forEach((s,i)=>{const a=i/LS.length*Math.PI*2,d=850+Math.random()*250;const e=makeMon(s,Math.cos(a)*d,Math.sin(a)*d,false,m);e.fb=1;e.emerge=.6+Math.random()*.8;RT.fb.mons.push(e)});
@@ -1587,7 +1594,7 @@ function startFinal(){const W=WORLDS[P.world],m=wMult();RT.fb={mons:[],n:0};
   e.m=heroModel(h.id);const ring=M3(new T.TorusGeometry(26,2,6,24),SM(0xffd23f,{e:0xffd23f,ei:1.2}),e.m,1,1,1,0,2,0);ring.rotation.x=Math.PI/2;scene.add(e.m);RT.allies.push(e)});
   banner('THE GIANT MIDDLE BATTLE!','The other heroes are fighting on YOUR side! Beat '+W.final.name+'!',5);sfx('boss');return}
  banner('FINAL BATTLE!','Every monster in '+W.name+' is charging the tower, and '+W.final.name+' is coming!',4);sfx('boss')}
-function finishFinal(){const w=P.world;RT.fb=null;P.fin[w]=1;if(WORLDS[w].nicolo&&!P.freed){P.freed=1;setTimeout(()=>banner('You freed Nicolo!','Atlas takes the sky back, and Nicolo is free! Visit the Peak again to see Atlas holding up the sky.',7),4500)}P.maxWorld=Math.max(P.maxWorld,Math.min(WORLDS.length-1,WORLDS[w].nextIdx??w+1));const bonus=Math.round(200*MULT[w]);P.coins+=bonus;
+function finishFinal(){const w=P.world;RT.fb=null;P.fin[w]=1;if(GAME.nicolo&&WORLDS[w].tartarus&&!P.rescued){P.rescued=1;setTimeout(()=>banner('You saved Nicolo!','You beat Kronos and rescued Nicolo from Tartarus. You beat Fireball Tower 8!',9),4500)}P.maxWorld=Math.max(P.maxWorld,Math.min(WORLDS.length-1,WORLDS[w].nextIdx??w+1));const bonus=Math.round(200*MULT[w]);P.coins+=bonus;
  const last=w===WORLDS.length-1||WORLDS[w].noPortal;banner('You won the Final Battle!',(WORLDS[w].noPortal?'You conquered '+WORLDS[w].name+'!':!last?'A portal to '+WORLDS[WORLDS[w].nextIdx??w+1].name+' opened at the tower!':GAME.next?(allScouted()?'A portal to '+GAME.next.name+' opened at the tower!':'Scout all 20 monsters in this world ('+scoutedCount()+' of '+needList().length+') to open the portal to '+GAME.next.name+'!'):'You beat the whole game!')+' +'+bonus+' coins',5);sfx('level');updLocks();save()}
 function bossDown(e){const D=RT.dun;const key=bossKey(P.world,D.i);P.boss[key]=true;const sp=e.spec.spell;let msg='';
  if(sp&&!P.spells.includes(sp)){P.spells.push(sp);msg='New spell: '+SPELLS[sp].name+'! ';}
@@ -1690,7 +1697,7 @@ function update(dt){
  if(RT.fb&&RT.fb.mons.every(e=>e.dead))finishFinal();
  if(!RT.dun){if(!RT.fb){RT.spT=(RT.spT||0)-dt;if(RT.spT<=0){RT.spT=.7;spawnOver()}}}
  else if(!RT.bossSpawned){const D=RT.dun,[x0,z0,x1,z1]=D.bossRoom,[ax,az]=D.cell2w(x0,z0),[bx,bz]=D.cell2w(x1,z1);if(p.x>ax-CS/2&&p.x<bx+CS/2&&p.z>az-CS/2&&p.z<bz+CS/2+20){RT.bossSpawned=true;
-   if(D.i>=100&&!P.fld[D.i-100]){const W=WORLDS[P.world],k=D.i-100;const b=makeMon(W.field[k].spec,D.boss[0],D.boss[1],true,MULT[P.world]*(1.6+k*.22));b.field=k;RT.bossE=b;banner(b.name+'!','Field boss '+(fieldDone()+1)+' of '+W.field.length,2.5);sfx('boss')}
+   if(D.i>=100&&!P.fld[fk(D.i-100)]){const W=WORLDS[P.world],k=D.i-100;const b=makeMon(W.field[k].spec,D.boss[0],D.boss[1],true,MULT[P.world]*(1.6+k*.22));b.field=k;RT.bossE=b;banner(b.name+'!','Field boss '+(fieldDone()+1)+' of '+W.field.length,2.5);sfx('boss')}
    if(D.i<3&&!P.boss[bossKey(P.world,D.i)]){const b=makeMon(WORLDS[P.world].bosses[D.i],D.boss[0],D.boss[1],true,wMult());RT.bossE=b;banner(b.name+'!','The boss of the '+D.land.name,2.5);sfx('boss')}}}
  // monsters
  const aggro=RT.dun?560:420;
@@ -1777,7 +1784,7 @@ function updCam(dt){const p=RT.player;const pitch=RT.dun?clamp(RT.cp+.55,.95,1.3
 // ================= HUD =================
 let spKey='';
 function hud(){const p=RT.player;{const zb=$('zoomB'),t=RT.dun?'Leave (Z)':'Zoom (Z)';if(zb.textContent!==t)zb.textContent=t}
- {const bb=!RT.dun&&biomeAt(p.x,p.z);$('zone').textContent=RT.dun?RT.dun.land.name:RT.atl&&P.world===2&&!RT.surf&&Math.hypot(p.x-RT.atl.x,p.z-RT.atl.z)<RT.atl.r?'The Lost City of Atlantis':(()=>{const tn=!RT.surf&&(RT.towns||[]).find(t=>Math.hypot(p.x-t.x,p.z-t.z)<t.r);return tn?tn.name:0})()||bb&&Math.hypot(p.x,p.z)>650?bb.name:(RT.W&&RT.surf?RT.W.name:WORLDS[P.world].name)}
+ {const bb=!RT.dun&&biomeAt(p.x,p.z);if(WORLDS[P.world].tartarus&&GAME.nicolo&&P.freed&&!P.rescued&&!RT.tHint&&!RT.dun){RT.tHint=1;setTimeout(()=>banner('Nicolo is trapped in Tartarus!','Kronos is holding him here. Beat the bosses and then Kronos in the Final Battle to save him!',7),2500)}$('zone').textContent=RT.dun?RT.dun.land.name:RT.atl&&P.world===2&&!RT.surf&&Math.hypot(p.x-RT.atl.x,p.z-RT.atl.z)<RT.atl.r?'The Lost City of Atlantis':(()=>{const tn=!RT.surf&&(RT.towns||[]).find(t=>Math.hypot(p.x-t.x,p.z-t.z)<t.r);return tn?tn.name:0})()||bb&&Math.hypot(p.x,p.z)>650?bb.name:(RT.W&&RT.surf?RT.W.name:WORLDS[P.world].name)}
  $('hpf').style.width=clamp(p.hp/pmax()*100,0,100)+'%';$('hpt').textContent=Math.ceil(Math.max(0,p.hp))+' / '+pmax();$('hpf').style.background=p.hp>pmax()*.5?'#7bd389':p.hp>pmax()*.25?'#ffd23f':'#ff4d6d';
  $('xpf').style.width=(P.xp/need()*100)+'%';$('xpt').textContent='Level '+P.lvl+' · '+P.xp+' / '+need()+' XP';
  $('coins').textContent=P.coins;$('pots').textContent=P.pots;
@@ -1795,7 +1802,7 @@ function mini(){const x=mctx,p=RT.player,W=360;x.clearRect(0,0,W,W);
   x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=5;for(const s of PATHS){x.beginPath();x.moveTo(X(s[0][0]),X(s[0][1]));x.lineTo(X(s[1][0]),X(s[1][1]));x.stroke()}
   for(const L of LANDS){x.fillStyle=unlocked(P.world,L.i)?(P.boss[bossKey(P.world,L.i)]?'#7bd389':'#ffd23f'):'#777';x.beginPath();x.moveTo(X(L.x),X(L.z)-14);x.lineTo(X(L.x)-13,X(L.z)+10);x.lineTo(X(L.x)+13,X(L.z)+10);x.fill()}
   x.fillStyle='#ff7a1a';x.beginPath();x.arc(X(0),X(0),9,0,7);x.fill();
-  for(const f of RT.field||[]){x.fillStyle=P.fld[f.k]?'#ffd23f':'#ff3b3b';x.fillRect(X(f.x)-4,X(f.z)-4,8,8)}
+  for(const f of RT.field||[]){x.fillStyle=P.fld[fk(f.k)]?'#ffd23f':'#ff3b3b';x.fillRect(X(f.x)-4,X(f.z)-4,8,8)}
   for(const o of ROOTS){x.fillStyle=o.on?'#6aff8a':'#8a5a2a';x.beginPath();x.arc(X(o.x),X(o.z),6,0,7);x.fill();if(P.spawn&&P.spawn.id===o.id){x.strokeStyle='#fff';x.lineWidth=2;x.stroke()}}
   if(BACKP&&BACKP.visible){x.strokeStyle='#ff9a1a';x.lineWidth=4;x.beginPath();x.arc(X(160),X(-60),8,0,7);x.stroke()}
   if(PORTAL.visible){x.strokeStyle='#b14cff';x.lineWidth=4;x.beginPath();x.arc(X(PORTAL.position.x),X(PORTAL.position.z),8,0,7);x.stroke()}
