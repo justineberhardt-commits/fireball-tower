@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Fireball Tower 4: Trance of True Flames</title>
+<meta name="claude:search" content="Fireball Tower 4, a 3D adventure game. Pick a hero, walk around the Ashen Dunes desert, throw fireballs at monsters, explore pyramids with dungeons and bosses, find treasure, do quests, and scout monsters to join your team. Similar to open-world action adventure and monster-collecting games.">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4efe6;--fire:#ff7a1a;--gold:#ffd23f;--panel:#17202fe8;--line:#2b3850;--soul:#8fe3ff;--gem:#7df0c8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);font:15px/1.35 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:800 15px Nunito,sans-serif;border:0;border-radius:10px;min-height:44px;padding:8px 12px;cursor:pointer;color:#1a1200;background:var(--gold)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ghost{background:#3a4660;color:#fff}
+h1,h2,h3{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:1px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#keysc .kr{display:flex;justify-content:space-between;gap:10px;font-size:12px;line-height:1.55}#keysc .kr b{color:#ffd23f;white-space:nowrap}#keysc .kr span{opacity:.9}
+@media (pointer:coarse){#keysc{display:none}}
+#pauseO[hidden]{display:none!important}
+@media (pointer:coarse){#saveB{left:auto!important;right:12px;bottom:auto!important;top:190px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<style>
+.hud{position:fixed;left:10px;top:10px;display:grid;gap:6px;width:min(300px,46vw);pointer-events:none}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.bar{position:relative;height:16px;border-radius:8px;background:#0b111c;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:#7bd389}
+.bar span{position:relative;display:block;text-align:center;font-size:12px;font-weight:800;line-height:16px}
+.bar.xp i{background:linear-gradient(90deg,#3fa7ff,#7be0ff)}
+.row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.row b{color:var(--gold)}
+.zone{font:400 22px/1 Bangers,Impact,sans-serif;color:var(--gold);letter-spacing:1px}
+#quest b{color:var(--soul)}
+#team{display:grid;gap:4px}
+#team .m{display:grid;grid-template-columns:1fr 70px;gap:6px;align-items:center;font-size:12px;font-weight:800}
+#mini{position:fixed;right:10px;top:10px;width:min(180px,30vw);aspect-ratio:1;border-radius:12px;border:2px solid var(--line);background:#0b111c}
+.topr{position:fixed;right:10px;top:calc(min(180px,30vw) + 18px);display:grid;gap:6px;justify-items:end}
+#boss{position:fixed;left:50%;top:10px;transform:translateX(-50%);width:min(460px,40vw);text-align:center;pointer-events:none}
+#boss[hidden]{display:none}
+#boss .bar i{background:#ff4d6d}
+#hint{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);pointer-events:none;font-weight:800;font-size:17px;background:#000a;padding:6px 14px;border-radius:20px}
+#hint:empty{display:none}
+#banner{position:fixed;left:0;right:0;top:22%;text-align:center;pointer-events:none;transition:opacity .4s}
+#banner h2{font-size:clamp(34px,6vw,60px);color:var(--gold);text-shadow:0 3px 0 #000,0 0 18px #000}
+#banner p{margin:4px 0 0;font-weight:800;font-size:18px;text-shadow:0 2px 4px #000}
+.bottom{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px;flex-wrap:wrap;pointer-events:none}
+.bottom>*{pointer-events:auto}
+.sp{display:flex;flex-direction:column;align-items:flex-start;min-width:120px;color:var(--ink);border:2px solid var(--line);font-size:13px;padding:5px 10px}
+.sp span{font-size:11px;font-weight:600}
+.sp.rdy{border-color:#fff;color:#1a1200}
+#touch{position:fixed;inset:0;pointer-events:none}
+#joy{position:fixed;left:24px;bottom:96px;width:130px;height:130px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff40;pointer-events:auto;touch-action:none}
+#joy i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#ffffff70}
+.tb{position:fixed;pointer-events:auto;border-radius:50%;width:68px;height:68px;font-size:14px;padding:0;background:#ffffffd0}
+#tAtk{right:24px;bottom:110px;width:86px;height:86px;background:var(--fire);color:#fff;font-size:16px}
+#tJmp{right:120px;bottom:96px}#tScout{right:110px;bottom:180px;background:#8fe3ff}#tUse{right:28px;bottom:206px;background:#7df0c8}
+#touch[hidden]{display:none}
+.ov{position:fixed;inset:0;background:rgba(5,8,14,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov[hidden]{display:none}
+.box{background:#121a28f5;border:2px solid var(--line);border-radius:18px;padding:18px;width:min(900px,100%);max-height:94vh;overflow:auto}
+.box h1{font-size:clamp(36px,6vw,58px);color:var(--fire)}
+.box h2{font-size:28px;color:var(--gold);margin-bottom:8px}
+.heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin:12px 0}
+.heroes button{background:#0f1622;color:var(--ink);border:3px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:64px}
+.heroes button.on{border-color:var(--gold);background:#2a2410}
+.heroes button span{font-size:12px;font-weight:600;color:#b9c3d6}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tabs button{background:#0f1622;color:var(--ink);border:2px solid var(--line)}
+.tabs button.on{background:var(--gold);color:#1a1200}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
+.it{background:#0f1622;border:2px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px}
+.it b{color:var(--gold)}
+.it.mon{grid-template-columns:110px 1fr;align-items:center}.it.mon>.mp{grid-row:span 3;width:110px;height:110px;border-radius:10px;background:radial-gradient(#2a3a52,#0b111a);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#3a4a62;object-fit:contain}.it.mon>button{grid-column:2}
+.small{font-size:13px;color:#b9c3d6}
+.dlg{position:fixed;left:50%;bottom:160px;transform:translateX(-50%);width:min(560px,92vw);z-index:4}
+.dlg[hidden]{display:none}
+.dlg b{color:var(--gold)}
+</style>
+<div class="hud">
+ <div class="card"><div class="zone" id="zone">Ashen Dunes</div>
+  <div class="bar" style="margin-top:6px"><i id="hpf"></i><span id="hpt">100 / 100</span></div>
+  <div class="bar xp" style="margin-top:4px"><i id="xpf"></i><span id="xpt">Level 1</span></div>
+  <div class="row" style="margin-top:6px"><span>Coins <b id="coins">0</b></span><span>Potions <b id="pots">0</b></span></div></div>
+ <div class="card" id="quest"></div>
+ <div class="card" id="teamc"><div class="small" style="font-weight:800">Your team</div><div id="team"></div></div>
+ <div class="card" id="keysc"><div class="small" style="font-weight:800">Keys</div><div class="kr"><b>W A S D</b><span>Walk</span></div><div class="kr"><b>Click / Hold</b><span>Shoot at pointer</span></div><div class="kr"><b>F</b><span>Auto-aim fireball</span></div><div class="kr"><b>Space</b><span>Jump</span></div><div class="kr"><b>E</b><span>Use / Enter</span></div><div class="kr"><b>R</b><span>Scout monster</span></div><div class="kr"><b>Y / N</b><span>Capture? Yes / No</span></div><div class="kr"><b>H</b><span>Potion</span></div><div class="kr"><b>Z</b><span>Zoom / Leave</span></div><div class="kr"><b>1 2 3</b><span>Spells</span></div><div class="kr"><b>Hold right click</b><span>Look around</span></div><div class="kr"><b>P</b><span>Pause</span></div><div class="kr"><b>M</b><span>Menu</span></div><div class="kr"><b>K</b><span>Hide keys</span></div></div>
+</div>
+<canvas id="mini" width="360" height="360"></canvas>
+<div class="topr"><button id="pauseB" class="ghost">Pause (P)</button> <button id="zoomB" class="ghost">Zoom (Z)</button> <button id="menuB" class="ghost">Menu (M)</button></div>
+<div id="boss" hidden><div class="zone" id="bossN"></div><div class="bar"><i id="bossF"></i><span></span></div></div>
+<div id="hint"></div>
+<div id="banner"><h2 id="banT"></h2><p id="banS"></p></div>
+<div class="bottom" id="spells"></div>
+<button id="saveB" class="ghost" style="position:fixed;left:12px;bottom:12px;z-index:20;font-size:16px;padding:10px 18px">💾 Save</button>
+<div id="pauseO" hidden style="position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-weight:800;cursor:pointer"><div style="font-size:64px;color:#ffd23f">Paused</div><div style="font-size:20px;margin-top:8px">Press P or tap to keep playing</div></div>
+<div id="touch" hidden><div id="joy"><i></i></div><button class="tb" id="tAtk">Fire</button><button class="tb" id="tJmp">Jump</button><button class="tb" id="tScout">Scout</button><button class="tb" id="tUse">Use</button></div>
+<div class="card dlg" id="dlg" hidden></div>
+<div class="ov" id="title"><div class="box">
+ <h1 id="gTitle">Fireball Tower 4</h1>
+ <p id="gSub" style="margin:4px 0 0;font-weight:800">Trance of True Flames</p>
+ <p class="small" id="gDesc">Walk the desert, throw fireballs, explore the pyramids, find treasure, finish quests, beat bosses for new spells, and scout monsters to join your team.</p>
+ <h2 style="margin-top:12px">Choose your hero</h2>
+ <div class="heroes" id="heroList"></div>
+ <div class="row"><button id="startB" style="font:400 28px/1 Bangers,Impact,sans-serif;padding:12px 36px">Play</button><button id="impB" class="ghost" hidden>Bring my progress from 4, 5 and 6</button><button id="sndb" class="ghost">Sound: on</button><button id="musb" class="ghost">Music: on</button></div>
+ <p class="small" style="margin-top:10px">Keyboard: W A S D or arrows to walk, hold right click and move the mouse (or Q and X) to look around, scroll to zoom, click or F to throw fireballs, Space to jump, R to scout a weak monster, E to open chests and talk, H to drink a potion, Z to Zoom to your tower or a watered root, 1 to 4 for spells, M for the menu. On a tablet, use the joystick and buttons.</p>
+</div></div>
+<div class="ov" id="menu" hidden><div class="box">
+ <div class="row" style="justify-content:space-between"><h2>Menu</h2><button id="resume">Back to the adventure</button></div>
+ <div class="tabs" id="mtabs"><button data-t="team" class="on">Team</button><button data-t="dep">Depot</button><button data-t="mon">Monster book</button><button data-t="up">Upgrades</button><button data-t="spl">Spells</button><button data-t="qst">Quests</button><button data-t="hero">Change hero</button></div>
+ <div id="mbody"></div>
+</div></div>
