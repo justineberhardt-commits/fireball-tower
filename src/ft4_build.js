@@ -232,6 +232,7 @@
   if(e.tier>=2&&e.tier<4&&e.kind!=='god'&&e.kind!=='golem'){const sm=mat(e.tier===2?0xff5a1a:0x3c8f3c,{r:.5});for(let i=0;i<5;i++){const c=add(CONE(),sm,G,.1,.4,.1,0,1.0+i*.18,-.45-Math.sin(i/4*3)*.1);c.rotation.x=-.9}}
   if(e.tier===3&&e.kind!=='god'){const gm=mat(0xffd23f,{m:.6,r:.3});for(let i=0;i<6;i++){const a=i/6*6.283;add(CONE(),gm,G,.06,.22,.06,Math.cos(a)*.24,headY+.12,Math.sin(a)*.24)}add(TOR(),gm,G,.26,.26,.26,0,headY,0).rotation.x=Math.PI/2}
   if(e.name&&typeof decorate==='function')decorate(G,e);
+  if(e.tier>=3||(e.r||0)>=1.5)gfxBossDetail(G,e,mats,mat,add,headY);
   if(glow)for(const m of mats)if(m.emissive.getHex()===0){m.emissive.setHex(0x0f3a1c);m.userData.e0=m.emissive.clone()}
   return G;
  }

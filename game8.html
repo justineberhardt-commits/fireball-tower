@@ -893,6 +893,7 @@ const plight=new T.PointLight(0xffb060,0,520,1.4);scene.add(plight);
   if(e.tier>=2&&e.tier<4&&e.kind!=='god'&&e.kind!=='golem'){const sm=mat(e.tier===2?0xff5a1a:0x3c8f3c,{r:.5});for(let i=0;i<5;i++){const c=add(CONE(),sm,G,.1,.4,.1,0,1.0+i*.18,-.45-Math.sin(i/4*3)*.1);c.rotation.x=-.9}}
   if(e.tier===3&&e.kind!=='god'){const gm=mat(0xffd23f,{m:.6,r:.3});for(let i=0;i<6;i++){const a=i/6*6.283;add(CONE(),gm,G,.06,.22,.06,Math.cos(a)*.24,headY+.12,Math.sin(a)*.24)}add(TOR(),gm,G,.26,.26,.26,0,headY,0).rotation.x=Math.PI/2}
   if(e.name&&typeof decorate==='function')decorate(G,e);
+  if(e.tier>=3||(e.r||0)>=1.5)gfxBossDetail(G,e,mats,mat,add,headY);
   if(glow)for(const m of mats)if(m.emissive.getHex()===0){m.emissive.setHex(0x0f3a1c);m.userData.e0=m.emissive.clone()}
   return G;
  }
@@ -1212,6 +1213,7 @@ if(typeof LOOKS_X!=='undefined')Object.assign(LOOKS,LOOKS_X);if(typeof GEN_LOOKS
   else{kp(CYL(),K(0x6b4423,{m:0,r:.8}),sw,.035,2.2,.035,0,.5,0);kp(CONE(),K(0xc8913a,{m:.8,r:.3}),sw,.07,.3,.07,0,1.7,0);tipY=1.9}
   const flame=kp(SPH(),new T.MeshStandardMaterial({color:P.fl,emissive:P.fl,emissiveIntensity:1.5}),sw,.26,.26,.26,0,tipY,0);
   const core=kp(SPH(),new T.MeshStandardMaterial({color:P.cr,emissive:P.cr,emissiveIntensity:1.7}),sw,.14,.14,.14,0,tipY,.08);
+  gfxHeroDetail(w,kn,kp,kpiv,P,la,ra,sw,tipY,B,Tm,gold,skin,K);
   kn.userData={ra,la,cape,flame,core};return kn;
  }
 function paintSky(x,w,h,k){
@@ -1970,7 +1972,7 @@ setAudioBtns();
 // ================= GRAPHICS (Low / Medium / High) =================
 // Saved under its own key 'fbt-gfx' (shared by games 4-8). Does not touch the game save.
 const GFXK='fbt-gfx',GFXN={low:'Low',medium:'Medium',high:'High'};
-let gfxL='medium';try{const s=localStorage.getItem(GFXK);if(GFXN[s])gfxL=s}catch(e){}
+var gfxL='medium';try{const s=localStorage.getItem(GFXK);if(GFXN[s])gfxL=s}catch(e){}
 const gfxU={uStr:{value:0},uMac:{value:0},tG:{value:null},tS:{value:null},tR:{value:null},tN:{value:null}};
 let gfxTex=null,gfxWN=null,gfxLastW=null,gfxLastDun=null,gfxSwayT=0,gfxSwayOn=false;
 const gfxCfg=()=>({low:{pr:1,sh:2048,bloom:0,tex:0,mac:0,wat:0,fog:1,sway:0,tint:0},
@@ -2093,7 +2095,7 @@ function gfxApply(){
  sun.shadow.normalBias=c.tint?.5:0;
  gfxU.uStr.value=c.tex;gfxU.uMac.value=c.mac;
  if(c.tex)gfxMakeTex();
- gfxWaterApply();gfxLastW=null;
+ gfxWaterApply();gfxDetailApply();gfxLastW=null;
  if(c.bloom)gfxPostInit();
  const b=$('gfxb');if(b)b.textContent='Graphics: '+GFXN[gfxL]}
 function gfxSet(l){gfxL=l;try{localStorage.setItem(GFXK,l)}catch(e){}gfxApply()}
@@ -2130,6 +2132,43 @@ function gfxRender(dt){
 (()=>{const b=$('gfxb');if(b)b.onclick=gfxCycle;
  addEventListener('keydown',e=>{if(e.key!=='g'&&e.key!=='G')return;if(e.ctrlKey||e.metaKey||e.altKey)return;if(RT.menu||!$('title').hidden)return;gfxCycle();if(typeof toastHint==='function')toastHint('Graphics: '+GFXN[gfxL])})})();
 gfxApply();
+
+// ---- extra model detail (High only): flagged groups are shown or hidden when the setting changes ----
+function gfxDetG(p){const g=new T.Group();g.userData.gfxD=true;g.visible=(gfxL==='high');p.add(g);return g}
+function gfxDetailApply(){const hi=gfxL==='high';scene.traverse(o=>{if(o.userData&&o.userData.gfxD)o.visible=hi})}
+function gfxHeroDetail(w,kn,kp,kpiv,P,la,ra,sw,tipY,B,Tm,gold,skin,K){
+ const d=gfxDetG(kn),hand=w===1||w===2||w===3?skin:K(0x2a2a30,{m:.3,r:.6});
+ // hands on the end of each arm
+ kp(SPH(),hand,gfxDetG(la),.12,.12,.12,0,-.62,0);kp(SPH(),hand,gfxDetG(ra),.12,.12,.12,0,-.62,0);
+ // chest gem and belt buckle
+ kp(SPH(),new T.MeshStandardMaterial({color:P.fl,emissive:P.fl,emissiveIntensity:1.6}),d,.07,.07,.04,0,1.38,.34);
+ if(w!==1){kp(BOX(),gold,d,.14,.1,.04,0,.86,.37)}
+ // shoulder pauldron rims and spikes
+ if(w===0||w===2||w===4||w===5)for(const sd of[-1,1]){const r=kp(TOR(),Tm,d,.2,.2,.14,sd*.48,1.6,0);r.rotation.y=Math.PI/2;const sp=kp(CONE(),Tm,d,.05,.2,.05,sd*.58,1.82,0);sp.rotation.z=-sd*.5}
+ // cape edge trim
+ kp(BOX(),gold,d,.78,.045,.04,0,.52,-.375);for(const sd of[-1,1])kp(BOX(),gold,d,.04,1.1,.04,sd*.39,1.08,-.375);
+ // belt tassels / knee guards
+ if(w!==1)for(const sd of[-1,1]){kp(SPH(),Tm,d,.12,.1,.14,sd*.2,.52,.1)}
+ // head extras
+ if(w===0){const r=kp(TOR(),gold,d,.3,.3,.2,0,2.04,0);r.rotation.x=Math.PI/2;for(let i=0;i<4;i++)kp(BOX(),P.cape?new T.MeshStandardMaterial({color:P.cape,roughness:.8}):Tm,d,.05,.12,.05,0,2.3+i*.02,-.1-i*.06)}
+ if(w===1){const r=kp(TOR(),gold,d,.3,.3,.3,0,2.16,0);r.rotation.x=Math.PI/2;for(let i=0;i<4;i++)kp(SPH(),new T.MeshStandardMaterial({color:0xffffff,emissive:0xbfe6ff,emissiveIntensity:1.2}),d,.035,.035,.035,Math.sin(i*1.6)*.24,2.5+i*.1,Math.cos(i*1.6)*.1-.05)}
+ if(w===3)for(let i=0;i<5;i++){const l=kp(SPH(),new T.MeshStandardMaterial({color:0x6fcf5b,roughness:.8}),d,.07,.03,.1,Math.sin(i*1.3)*.26,2.12,Math.cos(i*1.3)*.2-.05);l.rotation.z=(i-2)*.4}
+ if(w===4||w===5)for(const sd of[-1,1])kp(SPH(),new T.MeshStandardMaterial({color:P.fl,emissive:P.fl,emissiveIntensity:1.8}),d,.035,.035,.035,sd*.1,1.99,.3);
+ // weapon: pommel gem and a soft glow around the flame
+ const gs=gfxDetG(sw);kp(SPH(),new T.MeshStandardMaterial({color:P.fl,emissive:P.fl,emissiveIntensity:1.6}),gs,.05,.05,.05,0,-.17,0);
+ kp(SPH(),new T.MeshBasicMaterial({color:P.fl,transparent:true,opacity:.16,blending:T.AdditiveBlending,depthWrite:false}),gs,.4,.4,.4,0,tipY,0)}
+function gfxBossDetail(G,e,mats,mat,add,headY){
+ const d=gfxDetG(G),dark=mats[0]?mats[0].color.clone().multiplyScalar(.55):new T.Color(0x333333),rm=new T.MeshStandardMaterial({color:dark,roughness:.55,metalness:.2});
+ // spine ridge down the back
+ for(let i=0;i<8;i++){const c=add(CONE(),rm,d,.09-i*.005,.34-i*.015,.09,0,headY-.1-i*(headY-.5)/8,-.42-Math.sin(i/7*2)*.12);c.rotation.x=-.9}
+ // shoulder spikes
+ for(const sd of[-1,1])for(let i=0;i<2;i++){const c=add(CONE(),rm,d,.07,.3-i*.08,.07,sd*(.5+i*.08),headY-.38+i*.12,0);c.rotation.z=-sd*(.7+i*.2)}
+ // glowing ground ring and orbiting embers
+ const col=e.tier>=4?0x7dff9a:e.tier>=3?0xffd23f:0xff7a1a;
+ const ring=add(TOR(),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false}),d,1.05,1.05,.5,0,.06,0);ring.rotation.x=Math.PI/2;
+ const orb=new T.Group();d.add(orb);const em=new T.MeshBasicMaterial({color:col,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false});
+ for(let i=0;i<6;i++){const a=i/6*6.283;add(SPH(),em,orb,.05,.05,.05,Math.cos(a)*1.15,.8+(i%3)*.35,Math.sin(a)*1.15)}
+ ring.onBeforeRender=()=>{orb.rotation.y=(RT.t||0)*.9}}
 const PIC={};let picR=null,picS=null,picC=null;
 function monPic(spec){if(PIC[spec.name])return PIC[spec.name];try{
  if(!picR){picR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});picR.setSize(160,160);picR.setPixelRatio(1);picS=new T.Scene();picS.add(new T.HemisphereLight(0xffffff,0x554433,1.1));const d=new T.DirectionalLight(0xffffff,1);d.position.set(1,2,2);picS.add(d);picC=new T.PerspectiveCamera(30,1,1,5000)}

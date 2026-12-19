@@ -48,5 +48,6 @@
   else{kp(CYL(),K(0x6b4423,{m:0,r:.8}),sw,.035,2.2,.035,0,.5,0);kp(CONE(),K(0xc8913a,{m:.8,r:.3}),sw,.07,.3,.07,0,1.7,0);tipY=1.9}
   const flame=kp(SPH(),new T.MeshStandardMaterial({color:P.fl,emissive:P.fl,emissiveIntensity:1.5}),sw,.26,.26,.26,0,tipY,0);
   const core=kp(SPH(),new T.MeshStandardMaterial({color:P.cr,emissive:P.cr,emissiveIntensity:1.7}),sw,.14,.14,.14,0,tipY,.08);
+  gfxHeroDetail(w,kn,kp,kpiv,P,la,ra,sw,tipY,B,Tm,gold,skin,K);
   kn.userData={ra,la,cape,flame,core};return kn;
  }
