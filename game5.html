@@ -106,7 +106,7 @@ h1,h2,h3{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:1p
  <p class="small" id="gDesc">Walk the desert, throw fireballs, explore the pyramids, find treasure, finish quests, beat bosses for new spells, and scout monsters to join your team.</p>
  <h2 style="margin-top:12px">Choose your hero</h2>
  <div class="heroes" id="heroList"></div>
- <div class="row"><button id="startB" style="font:400 28px/1 Bangers,Impact,sans-serif;padding:12px 36px">Play</button><button id="impB" class="ghost" hidden>Bring my progress from 4, 5 and 6</button><button id="sndb" class="ghost">Sound: on</button><button id="musb" class="ghost">Music: on</button></div>
+ <div class="row"><button id="startB" style="font:400 28px/1 Bangers,Impact,sans-serif;padding:12px 36px">Play</button><button id="impB" class="ghost" hidden>Bring my progress from 4, 5 and 6</button><button id="sndb" class="ghost">Sound: on</button><button id="gfxb" class="ghost">Graphics: Medium</button><button id="musb" class="ghost">Music: on</button></div>
  <p class="small" style="margin-top:10px">Keyboard: W A S D or arrows to walk, hold right click and move the mouse (or Q and X) to look around, scroll to zoom, click or F to throw fireballs, Space to jump, R to scout a weak monster, E to open chests and talk, H to drink a potion, Z to Zoom to your tower or a watered root, 1 to 4 for spells, M for the menu. On a tablet, use the joystick and buttons.</p>
 </div></div>
 <div class="ov" id="menu" hidden><div class="box">
@@ -1001,7 +1001,7 @@ function terrain(W){
   let pd=1e9;for(const s of PATHS)pd=Math.min(pd,segD(x,z,s[0],s[1]));if(pd<45)c.lerp(W.deco==='dead'?new T.Color('#4a4458'):cP,.65);
   col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
  g.setAttribute('color',new T.BufferAttribute(col,3));g.computeVertexNormals();
- const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));m.receiveShadow=true;return m;
+ const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1}));m.receiveShadow=true;gfxTerr(m);return m;
 }
 // ================= PROPS =================
 function placeOk(x,z){if(Math.hypot(x,z)<480||Math.hypot(x,z)>WS-260)return false;for(const [fx,fz,r] of FLATS)if(Math.hypot(x-fx,z-fz)<r+60)return false;for(const s of PATHS)if(segD(x,z,s[0],s[1])<80)return false;return true}
@@ -1010,15 +1010,15 @@ function scatter(G,r,n,fn){let k=0,tries=0;while(k<n&&tries++<n*40){const x=(r()
 const P_={
  column:(g,r,c)=>{const m=SM(c||0xf2efe6,{r:.7});const h=60+r()*60,broken=r()<.4;M3(BOX(),m,g,24,6,24,0,3,0);M3(CYL(),m,g,9,broken?h*.6:h,9,0,(broken?h*.6:h)/2+6,0);if(!broken)M3(BOX(),m,g,24,6,24,0,h+9,0)},
  temple:(g,r)=>{const m=SM(0xf2efe6,{r:.7});M3(BOX(),m,g,110,8,70,0,4,0);for(let i=0;i<4;i++)for(const s of[-1,1])M3(CYL(),m,g,6,60,6,-42+i*28,38,s*26);M3(BOX(),m,g,110,8,70,0,72,0);const rf=M3(CONE4(),SM(0xc9a227,{flat:1}),g,62,24,40,0,88,0);rf.rotation.y=Math.PI/4},
- olive:(g,r)=>{M3(CYL(),SM(0x6b5a3a),g,4,34,4,0,17,0);for(let i=0;i<4;i++)M3(SPH(),SM(i%2?0x8a9a5a:0x6a7a4a,{flat:1}),g,18,12,18,(r()-.5)*20,40+r()*10,(r()-.5)*20)},
- kelp:(g,r)=>{const m=SM(r()<.5?0x2f8f5a:0x4fae5a,{flat:1});const n=3+Math.floor(r()*3);for(let i=0;i<n;i++){const h=50+r()*90;const k=M3(CAP(6),m,g,4,h/14,4,(r()-.5)*30,h/2,(r()-.5)*30);k.rotation.z=(r()-.5)*.3}},
+ olive:(g,r)=>{gfxSway(g);M3(CYL(),SM(0x6b5a3a),g,4,34,4,0,17,0);for(let i=0;i<4;i++)M3(SPH(),SM(i%2?0x8a9a5a:0x6a7a4a,{flat:1}),g,18,12,18,(r()-.5)*20,40+r()*10,(r()-.5)*20)},
+ kelp:(g,r)=>{gfxSway(g);const m=SM(r()<.5?0x2f8f5a:0x4fae5a,{flat:1});const n=3+Math.floor(r()*3);for(let i=0;i<n;i++){const h=50+r()*90;const k=M3(CAP(6),m,g,4,h/14,4,(r()-.5)*30,h/2,(r()-.5)*30);k.rotation.z=(r()-.5)*.3}},
  coral:(g,r)=>{const cols=[0xff6a8a,0xff9a3a,0xb14cff,0xffd23f,0x4ad1c8];const m=SM(cols[Math.floor(r()*cols.length)],{e:0x220a10,ei:.3});for(let i=0;i<6;i++){const a=r()*6.283,h=14+r()*30;const b=M3(CYL(),m,g,3,h,3,Math.cos(a)*8,h/2,Math.sin(a)*8);b.rotation.z=Math.cos(a)*.5;b.rotation.x=Math.sin(a)*.5;M3(SPH(),m,g,5,5,5,Math.cos(a)*(8+h*.25),h,Math.sin(a)*(8+h*.25))}},
  shell:(g,r)=>{const m=SM(r()<.5?0xffd8c8:0xfff0e0);M3(SPH(),m,g,9,5,9,0,3,0);for(let i=0;i<5;i++){const b=M3(BOX(),SM(0xe8b8a8),g,1.5,5.5,10,(i-2)*3.4,3,0);b.rotation.z=(i-2)*.35}},
  bubbles:(g,r)=>{const m=SM(0xdff8ff,{op:.5,e:0x6ad1ff,ei:.4});for(let i=0;i<5;i++){const s=2+r()*4;M3(SPH(),m,g,s,s,s,(r()-.5)*20,20+i*22+r()*10,(r()-.5)*20)}},
  boat:(g,r)=>{const m=SM(0x7a5230);const h=M3(SPH(),m,g,50,14,18,0,8,0);M3(CYL(),SM(0x5a3a1c),g,2.5,70,2.5,0,45,0);const sl=M3(BOX(),SM(0xf2efe6,{ds:1}),g,2,40,34,0,52,0)},
  rock:(g,r,c)=>{const s=14+r()*30;M3(SPH(),SM(c,{flat:1}),g,s,s*.6,s*.8,0,s*.2,0)},
  cactus:(g,r)=>{const c=SM(0x4f9a3f);M3(CAP(3),c,g,9,9,9,0,32,0);const a=M3(CAP(1.6),c,g,6,6,6,-13,34,0);a.rotation.z=.9;const b=M3(CAP(1.6),c,g,6,6,6,13,42,0);b.rotation.z=-.9;M3(SPH(),SM(0xff6fb5),g,5,4,5,0,60,0)},
- palm:(g,r)=>{for(let i=0;i<4;i++){const t=M3(CYL(),SM(0x8a6a44),g,4-i*.5,18,4-i*.5,i*3,9+i*16,0);t.rotation.z=-.18}for(let i=0;i<7;i++){const a=i/7*6.283,l=M3(CAP(4),SM(0x3fa04a),g,4,4,4,12+Math.cos(a)*16,72,Math.sin(a)*16);l.rotation.z=Math.PI/2;l.rotation.y=-a;l.rotation.x=.4}},
+ palm:(g,r)=>{gfxSway(g);for(let i=0;i<4;i++){const t=M3(CYL(),SM(0x8a6a44),g,4-i*.5,18,4-i*.5,i*3,9+i*16,0);t.rotation.z=-.18}for(let i=0;i<7;i++){const a=i/7*6.283,l=M3(CAP(4),SM(0x3fa04a),g,4,4,4,12+Math.cos(a)*16,72,Math.sin(a)*16);l.rotation.z=Math.PI/2;l.rotation.y=-a;l.rotation.x=.4}},
  ruin:(g,r,c)=>{const m=SM(c||0xc9a070,{flat:1});for(let i=0;i<4;i++){const h=20+r()*50;M3(BOX(),m,g,22,h,16,i*24-36,h/2,0)}M3(CYL(),m,g,8,70,8,62,35,0)},
  statue:(g,r)=>{const mb=SM(0xf4f1ea,{r:.6}),gd=SM(0xffd23f,{m:.6,r:.3}),k=Math.floor(r()*5);M3(BOX(),SM(0xd8d4c8,{r:.8}),g,44,22,44,0,11,0);M3(BOX(),mb,g,36,8,36,0,26,0);const y=30;
   M3(CYL(),mb,g,7,34,7,-6,y+17,0);M3(CYL(),mb,g,7,34,7,6,y+17,0);M3(BOX(),mb,g,26,36,16,0,y+52,0);M3(SPH(),mb,g,11,12,11,0,y+80,0);
@@ -1037,7 +1037,7 @@ const P_={
  campfire:(g,r)=>{for(let i=0;i<4;i++){const l=M3(CYL(),SM(0x5a3a1c),g,3,30,3,0,3,0);l.rotation.z=Math.PI/2;l.rotation.y=i*.8}const f=M3(CONE(),SM(0xff7a1a,{e:0xff5a00,ei:1.6}),g,9,26,9,0,13,0);g.userData.flame=f},
  flag:(g,r)=>{M3(CYL(),SM(0x5a3a1c),g,2.5,80,2.5,0,40,0);M3(BOX(),SM([0xd6283a,0x2b6fd8,0xffb000][Math.floor(r()*3)],{ds:1}),g,26,18,1,14,68,0)},
  tent:(g,r)=>{M3(CONE4(),SM([0xd6283a,0xe8dcc0,0x2b6fd8][Math.floor(r()*3)],{flat:1}),g,50,60,50,0,30,0).rotation.y=Math.PI/4},
- pine:(g,r)=>{g.scale.setScalar(.8+r()*.7);M3(CYL(),SM(0x5a3a1c),g,4,16,4,0,8,0);for(let i=0;i<3;i++){M3(CONE7(),SM(0x1f5a3a,{flat:1}),g,26-i*6,32,26-i*6,0,26+i*17,0);M3(CONE7(),SM(0xffffff),g,12-i*3,10,12-i*3,0,37+i*17,0)}},
+ pine:(g,r)=>{gfxSway(g);g.scale.setScalar(.8+r()*.7);M3(CYL(),SM(0x5a3a1c),g,4,16,4,0,8,0);for(let i=0;i<3;i++){M3(CONE7(),SM(0x1f5a3a,{flat:1}),g,26-i*6,32,26-i*6,0,26+i*17,0);M3(CONE7(),SM(0xffffff),g,12-i*3,10,12-i*3,0,37+i*17,0)}},
  crystal:(g,r,c)=>{for(let i=0;i<4;i++){const h=25+r()*50,m=M3(CONE(),SM(c,{e:c,ei:.45,op:.85,r:.1}),g,7+r()*6,h,7+r()*6,(r()-.5)*34,h/2,(r()-.5)*22);m.rotation.set((r()-.5)*.6,0,(r()-.5)*.6)}},
  snowman:(g,r)=>{const s=SM(0xffffff);M3(SPH(),s,g,16,16,16,0,14,0);M3(SPH(),s,g,11,11,11,0,36,0);M3(SPH(),s,g,8,8,8,0,52,0);const n=M3(CONE(),SM(0xff7a1a),g,2,10,2,0,52,9);n.rotation.x=Math.PI/2;M3(BOX(),SM(0xd6283a),g,20,4,18,0,44,0)},
  lamp:(g,r,c)=>{M3(CYL(),SM(0x2a2a30,{m:.6}),g,2,70,2,0,35,0);M3(SPH(),SM(0xfff0c0,{e:c||0xffc861,ei:1.5}),g,6,8,6,0,74,0)},
@@ -1045,7 +1045,7 @@ const P_={
  spike:(g,r)=>{for(let i=0;i<4;i++){const h=30+r()*55,m=M3(CONE4(),SM(0x2a1438,{m:.5,r:.15,flat:1}),g,9+r()*6,h,9+r()*6,(r()-.5)*36,h/2,(r()-.5)*24);m.rotation.set((r()-.5)*.5,r()*3,(r()-.5)*.5)}},
  lavapool:(g,r)=>{const m=M3(CYL(),SM(0xff6a00,{e:0xff5000,ei:1.3,r:.3}),g,30+r()*25,2,20+r()*15,0,1,0);m.castShadow=false;M3(SPH(),SM(0x241010,{flat:1}),g,12,8,10,30,4,-10)},
  geyser:(g,r)=>{M3(CYL(),SM(0x3a1a12,{flat:1}),g,18,8,18,0,4,0);g.userData.gey=M3(CYL(),SM(0xff9a2a,{e:0xff6a00,ei:1.6,op:.85}),g,6,1,6,0,0,0)},
- tree:(g,r)=>{g.scale.setScalar(.8+r()*.6);M3(CYL(),SM(0x6b4423),g,6,50,6,0,25,0);const L=[0x3f8f3a,0x56a84a,0x2f7a35];for(let i=0;i<4;i++)M3(SPH(),SM(L[i%3]),g,26-i*3,24-i*3,26-i*3,(r()-.5)*24,58+i*10,(r()-.5)*24)},
+ tree:(g,r)=>{gfxSway(g);g.scale.setScalar(.8+r()*.6);M3(CYL(),SM(0x6b4423),g,6,50,6,0,25,0);const L=[0x3f8f3a,0x56a84a,0x2f7a35];for(let i=0;i<4;i++)M3(SPH(),SM(L[i%3]),g,26-i*3,24-i*3,26-i*3,(r()-.5)*24,58+i*10,(r()-.5)*24)},
  mushroom:(g,r)=>{g.scale.setScalar(.8+r()*1.2);M3(CYL(),SM(0xf5ecd8),g,5,18,5,0,9,0);M3(SPH(),SM([0xe0303a,0xb14cff,0xff8a1a][Math.floor(r()*3)]),g,16,9,16,0,19,0);for(let i=0;i<5;i++)M3(SPH(),SM(0xffffff),g,2.5,2,2.5,Math.cos(i*1.3)*9,25,Math.sin(i*1.3)*9)},
  flowers:(g,r)=>{const C=[0xff3b3b,0xff8a1a,0xffd23f,0x3f8fff,0xb14cff,0xff6fb5,0xffffff];for(let i=0;i<9;i++){const x=(r()-.5)*60,z=(r()-.5)*36;M3(CYL(),SM(0x2f6e2c),g,1,14,1,x,7,z);M3(SPH(),SM(C[Math.floor(r()*7)],{r:.5}),g,5,4,5,x,15,z)}},
  hedge:(g,r)=>{const h=M3(CAP(2),SM(0x2f6e2c),g,16,16,16,0,16,0);h.rotation.z=Math.PI/2},
@@ -1189,7 +1189,7 @@ function unlocked(w,i){if(GAME.nicolo&&WORLDS[w].nicolo&&i===2&&greatFieldDone()
 function atlasFigs(g){(RT.atlasFig||[]).forEach(o=>g.remove(o));RT.atlasFig=[];const W=WORLDS[P.world],nico=W.nicolo&&!P.freed;
   const at=nico?build({kind:'god',name:'Nicolo',god:GODS.nicolo,tier:0,col:'#c0392b',acc:'#ff8a1a',r:1}):build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});at.scale.setScalar(150);at.position.set(0,640,0);g.add(at);RT.atlasFig.push(at);
   if(at.userData.arm)at.userData.arm.rotation.x=-2.9;if(nico){const a2=build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});a2.scale.setScalar(150);a2.position.set(330,600,60);a2.rotation.y=-.5;g.add(a2);RT.atlasFig.push(a2)}}
-function loadWorld(w,surf){RT.atl=null;RT.towns=[];
+function loadWorld(w,surf){RT.atl=null;RT.waterMs=[];RT.swayG=[];RT.towns=[];
  P.world=w;RT.surf=!!surf&&!!WORLDS[w].surf;P.surf=RT.surf;const W=RT.W=RT.surf?Object.assign({},WORLDS[w],WORLDS[w].surf):WORLDS[w];setWS(W.ws||GAME.ws||3300);clearEnts();
  if(WG){scene.remove(WG);}
  FLATS=[[0,0,420]];PATHS=[];LANDS=[];RT.stairs=null;const SKY=!RT.surf&&(WORLDS[w+1]&&WORLDS[w+1].viaStairs||W.skyIdx!=null);if(SKY){RT.stairs={x:-520,z:-320,h:300,base:0};FLATS.push([-520,-320,260])}
@@ -1244,7 +1244,7 @@ function loadWorld(w,surf){RT.atl=null;RT.towns=[];
  // whirlpool between the sea and the surface
  WHIRL=null;if(WORLDS[w].surf){WHIRL=new T.Group();WHIRL.position.set(0,hgt(0,240)+2,240);WG.add(WHIRL);for(let i=0;i<6;i++){const t=M3(new T.TorusGeometry(22+i*14,4,8,40),SM(i%2?0x6ad1ff:0x2a8fd8,{e:0x2a6aa0,ei:.6,op:.8}),WHIRL,1,1,1,0,2+i*2,0);t.rotation.x=Math.PI/2}
   M3(new T.CircleGeometry(20,24),SM(0x04121e),WHIRL,1,1,1,0,1,0).rotation.x=-Math.PI/2}
- if(W.water){const wm=M3(new T.PlaneGeometry(WS*2.6,WS*2.6),SM(W.waterCol||0x2f8fd8,{op:.78,r:.15,m:.2,e:W.waterCol?W.waterCol:0,ei:.25}),WG,1,1,1,0,W.water,0);wm.rotation.x=-Math.PI/2;wm.castShadow=false}
+ if(W.water){const wm=M3(new T.PlaneGeometry(WS*2.6,WS*2.6),SM(W.waterCol||0x2f8fd8,{op:.78,r:.15,m:.2,e:W.waterCol?W.waterCol:0,ei:.25}),WG,1,1,1,0,W.water,0);wm.rotation.x=-Math.PI/2;wm.castShadow=false;gfxWater(wm)}
  if(RT.stairs){const S=RT.stairs,sg=new T.Group();sg.position.set(S.x,0,S.z);WG.add(sg);const st=SM(0xe8e4f0,{r:.6}),gold=SM(0xffd23f,{m:.5,r:.3});
   M3(CYL(),st,sg,52,S.h,52,0,S.h/2,0);M3(CYL(),gold,sg,58,6,58,0,S.h+3,0);const N=34;
   for(let i=0;i<N;i++){const a=(i+.5)/N*Math.PI*2*.92,y=(i+1)/N*S.h;const b=M3(BOX(),st,sg,92,8,30,Math.cos(a)*100,y-4,Math.sin(a)*100);b.rotation.y=-a;if(i%4===0){const pst=M3(CYL(),gold,sg,3,40,3,Math.cos(a)*146,y+16,Math.sin(a)*146)}}
@@ -1695,6 +1695,169 @@ function setAudioBtns(){$('sndb').textContent='Sound: '+(AU.sfx?'on':'off');$('m
 $('sndb').addEventListener('click',()=>{au();AU.sfx=!AU.sfx;setAudioBtns()});
 $('musb').addEventListener('click',()=>{au();AU.music=!AU.music;setAudioBtns()});
 setAudioBtns();
+// ================= GRAPHICS (Low / Medium / High) =================
+// Saved under its own key 'fbt-gfx' (shared by games 4-8). Does not touch the game save.
+const GFXK='fbt-gfx',GFXN={low:'Low',medium:'Medium',high:'High'};
+let gfxL='medium';try{const s=localStorage.getItem(GFXK);if(GFXN[s])gfxL=s}catch(e){}
+const gfxU={uStr:{value:0},uMac:{value:0},tG:{value:null},tS:{value:null},tR:{value:null},tN:{value:null}};
+let gfxTex=null,gfxWN=null,gfxLastW=null,gfxLastDun=null,gfxSwayT=0,gfxSwayOn=false;
+const gfxCfg=()=>({low:{pr:1,sh:2048,bloom:0,tex:0,mac:0,wat:0,fog:1,sway:0,tint:0},
+ medium:{pr:1.5,sh:2048,bloom:.45,tex:.75,mac:0,wat:1,fog:.9,sway:1,tint:1},
+ high:{pr:2,sh:4096,bloom:.6,tex:1,mac:1,wat:2,fog:.75,sway:1,tint:1}})[gfxL];
+
+// ---- seamless canvas textures ----
+function gfxNoise(n,seed){const r=mulberry(seed),v=new Float32Array(n*n);for(let i=0;i<v.length;i++)v[i]=r();return v}
+function gfxFbm(sz,oct,seed,base){ // tileable fractal noise, returns Float32Array 0..1
+ const out=new Float32Array(sz*sz);let amp=1,tot=0;
+ for(let o=0;o<oct;o++){const n=base<<o,lat=gfxNoise(n,seed+o*31),a=amp;tot+=a;
+  for(let y=0;y<sz;y++){const fy=y/sz*n,y0=Math.floor(fy),ty=fy-y0,sy=ty*ty*(3-2*ty);
+   for(let x=0;x<sz;x++){const fx=x/sz*n,x0=Math.floor(fx),tx=fx-x0,sx=tx*tx*(3-2*tx);
+    const x1=(x0+1)%n,y1=(y0+1)%n,xa=x0%n,ya=y0%n;
+    const a0=lat[ya*n+xa],a1=lat[ya*n+x1],b0=lat[y1*n+xa],b1=lat[y1*n+x1];
+    out[y*sz+x]+=a*((a0+(a1-a0)*sx)*(1-sy)+(b0+(b1-b0)*sx)*sy)}}
+  amp*=.5}
+ for(let i=0;i<out.length;i++)out[i]/=tot;return out}
+function gfxCanvasTex(sz,fn){const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d'),im=g.createImageData(sz,sz);
+ for(let i=0;i<sz*sz;i++){const v=Math.max(0,Math.min(1,fn(i,i%sz,(i/sz)|0)));im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v*255;im.data[i*4+3]=255}
+ g.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
+function gfxMakeTex(){
+ if(gfxTex)return gfxTex;const S=256;
+ const f1=gfxFbm(S,5,11,4),f2=gfxFbm(S,4,57,8),f3=gfxFbm(S,5,93,3),f4=gfxFbm(S,3,7,16);
+ const rr=mulberry(5),blade=new Float32Array(S*S);
+ for(let k=0;k<2600;k++){const x=rr()*S,y=rr()*S,l=3+rr()*6,d=(rr()-.5)*.5,a=.12+rr()*.18;for(let j=0;j<l;j++){const px=((x+d*j)%S+S)%S|0,py=((y-j)%S+S)%S|0;blade[py*S+px]+=a*(1-j/l)}}
+ // grass: blotchy with fine blades (mean ~.5 so the shader can double it)
+ const tG=gfxCanvasTex(S,(i)=>.28+f1[i]*.42+f4[i]*.14+Math.min(.22,blade[i])-.04);
+ // sand: soft ripples + grain
+ const tS=gfxCanvasTex(S,(i,x,y)=>.45+Math.sin((x/S+f2[i]*.6)*Math.PI*10)*.07+(f4[i]-.5)*.22+(f2[i]-.5)*.18);
+ // rock: ridged cracks
+ const tR=gfxCanvasTex(S,(i)=>{const rd=1-Math.abs(f3[i]-.5)*2;return .3+f3[i]*.28+Math.pow(rd,5)*-.22+(f4[i]-.5)*.2+.2});
+ // snow: gentle, bright
+ const tN=gfxCanvasTex(S,(i)=>.5+(f1[i]-.5)*.24+(f4[i]-.5)*.1);
+ gfxTex={tG,tS,tR,tN};
+ gfxU.tG.value=tG;gfxU.tS.value=tS;gfxU.tR.value=tR;gfxU.tN.value=tN;return gfxTex}
+function gfxMakeWaterN(){
+ if(gfxWN)return gfxWN;const S=256,h=gfxFbm(S,5,203,3),h2=gfxFbm(S,4,311,6),c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),im=g.createImageData(S,S);
+ const H=(x,y)=>{const i=((y+S)%S)*S+((x+S)%S);return h[i]*.6+h2[i]*.4};
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){const dx=(H(x+1,y)-H(x-1,y))*7,dy=(H(x,y+1)-H(x,y-1))*7,l=Math.hypot(dx,dy,1),i=(y*S+x)*4;
+  im.data[i]=(-dx/l*.5+.5)*255;im.data[i+1]=(-dy/l*.5+.5)*255;im.data[i+2]=(1/l*.5+.5)*255;im.data[i+3]=255}
+ g.putImageData(im,0,0);gfxWN=new T.CanvasTexture(c);gfxWN.wrapS=gfxWN.wrapT=T.RepeatWrapping;gfxWN.anisotropy=4;return gfxWN}
+
+// ---- terrain: blend grass / sand / rock / snow by what the ground colour and slope look like ----
+function gfxTerr(mesh){
+ const g=mesh.geometry,pos=g.attributes.position,col=g.attributes.color,nor=g.attributes.normal,n=pos.count,w=new Float32Array(n*4);
+ const sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+ for(let i=0;i<n;i++){const r=col.getX(i),gg=col.getY(i),b=col.getZ(i),mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),lum=.3*r+.59*gg+.11*b,sat=mx-mn,ny=nor.getY(i);
+  const snow=sm(.55,.8,lum)*(1-sm(.12,.3,sat));
+  const rock=Math.max(sm(.2,.5,1-ny)*.95,sm(.0,.1,.14-sat)*sm(.55,.2,lum)*.8);
+  const grass=sm(-.02,.07,gg-r)*sm(-.05,.05,gg-b);
+  const sand=(1-grass)*sm(.05,.2,r-b)*sm(.4,.55,lum);
+  let a=grass*(1-snow),s=sand*(1-snow),k=rock*(1-snow),sn=snow;
+  const rest=Math.max(0,1-a-s-k-sn);a+=rest;const t=a+s+k+sn||1;
+  w[i*4]=a/t;w[i*4+1]=s/t;w[i*4+2]=k/t;w[i*4+3]=sn/t}
+ g.setAttribute('aTex',new T.BufferAttribute(w,4));gfxMakeTex();
+ const m=mesh.material;
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,gfxU);
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aTex;varying vec4 vTx;varying vec2 vWP;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nvTx=aTex;vWP=position.xz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vTx;varying vec2 vWP;uniform float uStr;uniform float uMac;uniform sampler2D tG;uniform sampler2D tS;uniform sampler2D tR;uniform sampler2D tN;')
+   .replace('#include <color_fragment>',`#include <color_fragment>
+ if(uStr>0.001){vec2 p=vWP/150.;vec2 q=vWP/37.;
+  float g1=texture2D(tG,p).r*2.,g2=texture2D(tG,q).r*2.;float s1=texture2D(tS,p).r*2.,s2=texture2D(tS,q).r*2.;
+  float r1=texture2D(tR,p*.8).r*2.,r2=texture2D(tR,q*.8).r*2.;float n1=texture2D(tN,p).r*2.,n2=texture2D(tN,q).r*2.;
+  float mac=mix(1.,texture2D(tG,vWP/1900.).r*2.*.7+.3,uMac);
+  float d=vTx.x*mix(g1,g1*g2,.6)+vTx.y*mix(s1,s1*s2,.5)+vTx.z*mix(r1,r1*r2,.7)+vTx.w*mix(n1,n1*n2,.5);
+  diffuseColor.rgb*=mix(1.,d*mac,uStr);}`)}}
+
+// ---- water ----
+function gfxWater(wm){wm.userData.m0=wm.material;wm.userData.m1=null;(RT.waterMs=RT.waterMs||[]).push(wm);gfxWaterApply()}
+function gfxWaterApply(){const c=gfxCfg();for(const wm of RT.waterMs||[]){
+  if(c.wat&&!wm.userData.m1){const o=wm.userData.m0,nm=gfxMakeWaterN().clone();nm.needsUpdate=true;nm.repeat.set(70,70);
+   const m=new T.MeshStandardMaterial({color:o.color,roughness:.06,metalness:.25,emissive:o.emissive,emissiveIntensity:o.emissiveIntensity,transparent:true,opacity:Math.min(.86,o.opacity+.08),normalMap:nm,normalScale:new T.Vector2(.7,.7)});
+   wm.userData.m1=m}
+  wm.material=c.wat?wm.userData.m1:wm.userData.m0}}
+
+// ---- trees sway ----
+function gfxSway(g){(RT.swayG=RT.swayG||[]).push(g)}
+
+// ---- post-processing: our own small bloom (the three.js example passes are not on the CDN for r149) ----
+const GFX_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const GFX_BRIGHT=`uniform sampler2D t;uniform float th;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(th,th+.03,l),1.);}`;
+const GFX_BLUR=`uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 s=texture2D(t,vUv).rgb*.2270270;
+ s+=(texture2D(t,vUv+d*1.3846154).rgb+texture2D(t,vUv-d*1.3846154).rgb)*.3162162;s+=(texture2D(t,vUv+d*3.2307692).rgb+texture2D(t,vUv-d*3.2307692).rgb)*.0702703;gl_FragColor=vec4(s,1.);}`;
+const GFX_FIN=`uniform sampler2D t;uniform sampler2D b1;uniform sampler2D b2;uniform sampler2D b3;uniform sampler2D b4;uniform float k;uniform float ex;varying vec2 vUv;
+ void main(){vec3 c=texture2D(t,vUv).rgb+k*(texture2D(b1,vUv).rgb*.4+texture2D(b2,vUv).rgb*.3+texture2D(b3,vUv).rgb*.2+texture2D(b4,vUv).rgb*.1)*2.2;
+  gl_FragColor=vec4(clamp(c,0.,1.),1.);}`; // (three r149 already tone-maps while drawing into the target)
+let gfxP=null; // renders the scene (already tone-mapped by three) into a target, blurs the bright parts, adds them back
+
+function gfxMkRT(w,h,ms){return new T.WebGLRenderTarget(Math.max(2,w|0),Math.max(2,h|0),{type:T.HalfFloatType,samples:ms||0,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:!!ms})}
+function gfxPostInit(){
+ const v=ren.getDrawingBufferSize(new T.Vector2()),W=v.x,H=v.y;
+ if(gfxP&&gfxP.W===W&&gfxP.H===H)return true;
+ if(gfxP){gfxP.rts.forEach(r=>r.dispose())}
+ try{const mk=(u,f)=>new T.ShaderMaterial({uniforms:u,vertexShader:GFX_VS,fragmentShader:f,depthTest:false,depthWrite:false});
+  const P_={W,H,scene:gfxMkRT(W,H,4),lv:[],rts:[],fs:new T.Scene(),fc:new T.OrthographicCamera(-1,1,1,-1,0,1)};
+  P_.fq=new T.Mesh(new T.PlaneGeometry(2,2),null);P_.fq.frustumCulled=false;P_.fs.add(P_.fq);P_.rts.push(P_.scene);
+  for(let i=1;i<=4;i++){const w=W>>(i+0),h=H>>(i+0),a=gfxMkRT(w,h),b=gfxMkRT(w,h);P_.lv.push({a,b,w,h});P_.rts.push(a,b)}
+  P_.mBright=mk({t:{value:null},th:{value:.7}},GFX_BRIGHT);P_.mBlur=mk({t:{value:null},d:{value:new T.Vector2()}},GFX_BLUR);
+  P_.mFin=mk({t:{value:null},b1:{value:null},b2:{value:null},b3:{value:null},b4:{value:null},k:{value:.5},ex:{value:1.25}},GFX_FIN);
+  gfxP=P_;return true}catch(e){gfxP=null;return false}}
+function gfxPass(m,rt){gfxP.fq.material=m;ren.setRenderTarget(rt);ren.render(gfxP.fs,gfxP.fc)}
+function gfxPost(k,th){
+ const P_=gfxP;ren.setRenderTarget(P_.scene);ren.clear();ren.render(scene,cam);
+ P_.mBright.uniforms.t.value=P_.scene.texture;P_.mBright.uniforms.th.value=th;
+ let src=null;
+ for(let i=0;i<4;i++){const L=P_.lv[i];
+  if(i===0){gfxPass(P_.mBright,L.a)}else{P_.mBlur.uniforms.t.value=P_.lv[i-1].a.texture;P_.mBlur.uniforms.d.value.set(0,0);gfxPass(P_.mBlur,L.a)}
+  P_.mBlur.uniforms.t.value=L.a.texture;P_.mBlur.uniforms.d.value.set(1/L.w,0);gfxPass(P_.mBlur,L.b);
+  P_.mBlur.uniforms.t.value=L.b.texture;P_.mBlur.uniforms.d.value.set(0,1/L.h);gfxPass(P_.mBlur,L.a)}
+ const u=P_.mFin.uniforms;u.t.value=P_.scene.texture;u.b1.value=P_.lv[0].a.texture;u.b2.value=P_.lv[1].a.texture;u.b3.value=P_.lv[2].a.texture;u.b4.value=P_.lv[3].a.texture;u.k.value=k;u.ex.value=ren.toneMappingExposure;
+ gfxPass(P_.mFin,null)}
+
+// ---- apply settings ----
+function gfxApply(){
+ const c=gfxCfg();
+ ren.setPixelRatio(Math.min(c.pr,window.devicePixelRatio||1));resize();
+ if(sun.shadow.mapSize.x!==c.sh){sun.shadow.mapSize.set(c.sh,c.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+ sun.shadow.normalBias=c.tint?.5:0;
+ gfxU.uStr.value=c.tex;gfxU.uMac.value=c.mac;
+ if(c.tex)gfxMakeTex();
+ gfxWaterApply();gfxLastW=null;
+ if(c.bloom)gfxPostInit();
+ const b=$('gfxb');if(b)b.textContent='Graphics: '+GFXN[gfxL]}
+function gfxSet(l){gfxL=l;try{localStorage.setItem(GFXK,l)}catch(e){}gfxApply()}
+function gfxCycle(){gfxSet(gfxL==='low'?'medium':gfxL==='medium'?'high':'low')}
+addEventListener('resize',()=>{if(gfxCfg().bloom)gfxPostInit()});
+
+// ---- per-world look: light colour + haze ----
+function gfxWorldLook(){
+ const W=RT.W||WORLDS[P.world],c=gfxCfg();
+ if(RT.dun){sun.color.setHex(0xfff1dc);return}
+ let col=0xfff1dc;
+ if(c.tint){
+  if(W.sunI===.55||W.deco==='lava')col=0xff7a48;      // Underworld / lava: warm red
+  else if(W.deco==='sky')col=0xfffbe8;                  // Skylands: bright and clean
+  else if(W.deco==='dead')col=0xb8a8e8;
+  else if(W.deco==='ice')col=0xe4f0ff;
+  else if(W.deco==='tomb')col=0xffe0a8;
+  else if(W.deco==='reef'||W.deco==='beach')col=0xfff6e0}
+ sun.color.setHex(col)}
+
+// ---- render hook (replaces ren.render in the main loop) ----
+function gfxRender(dt){
+ const c=gfxCfg();
+ if(gfxLastW!==RT.W||gfxLastDun!==RT.dun){gfxLastW=RT.W;gfxLastDun=RT.dun;gfxWorldLook()}
+ if(scene.fog){const f=scene.fog;if(f._n===undefined){f._n=f.near;f._f=f.far}if(!RT.dun){f.near=f._n*c.fog;f.far=f._f*(c.fog<1?.93:1)}}
+ // water motion
+ if(c.wat)for(const wm of RT.waterMs||[]){const m=wm.userData.m1;if(m){const nm=m.normalMap;nm.offset.x=(RT.t*.006)%1;nm.offset.y=(RT.t*.0042)%1;m.normalScale.setScalar(c.wat===2?.9+Math.sin(RT.t*.8)*.15:.6)}}
+ // tree sway (only near the hero)
+ if(c.sway&&RT.player){gfxSwayOn=true;const px=RT.player.x,pz=RT.player.z,t=RT.t;for(const g of RT.swayG||[]){const dx=g.position.x-px,dz=g.position.z-pz;if(dx*dx+dz*dz>2200*2200)continue;const s=Math.sin(t*1.4+g.position.x*.013+g.position.z*.009);g.rotation.z=s*.028;g.rotation.x=Math.sin(t*1.1+g.position.z*.011)*.02}}
+ else if(gfxSwayOn){gfxSwayOn=false;for(const g of RT.swayG||[]){g.rotation.z=0;g.rotation.x=0}}
+ if(c.bloom&&gfxPostInit())gfxPost(c.bloom*(((RT.W||{}).deco==='sky')?.2:1),gfxL==='high'?.965:.975);else ren.render(scene,cam)}
+
+// ---- buttons ----
+(()=>{const b=$('gfxb');if(b)b.onclick=gfxCycle;
+ addEventListener('keydown',e=>{if(e.key!=='g'&&e.key!=='G')return;if(e.ctrlKey||e.metaKey||e.altKey)return;if(RT.menu||!$('title').hidden)return;gfxCycle();if(typeof toastHint==='function')toastHint('Graphics: '+GFXN[gfxL])})})();
+gfxApply();
 const PIC={};let picR=null,picS=null,picC=null;
 function monPic(spec){if(PIC[spec.name])return PIC[spec.name];try{
  if(!picR){picR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});picR.setSize(160,160);picR.setPixelRatio(1);picS=new T.Scene();picS.add(new T.HemisphereLight(0xffffff,0x554433,1.1));const d=new T.DirectionalLight(0xffffff,1);d.position.set(1,2,2);picS.add(d);picC=new T.PerspectiveCamera(30,1,1,5000)}
@@ -1801,7 +1964,7 @@ $('startB').onclick=()=>{au();teamFix();$('title').hidden=true;P.started=true;S.
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(S.running&&!RT.menu&&!RT.paused&&$('title').hidden)update(dt);else if(!$('title').hidden){RT.t+=dt;RT.cy+=dt*.15;const pm=RT.player.m;pm.position.set(RT.player.x,RT.player.y,RT.player.z)}
- updCam(dt);ren.render(scene,cam);
+ updCam(dt);gfxRender(dt);
  if(now-RT.lastHud>120){RT.lastHud=now;hud()}if(now-RT.lastMini>200){RT.lastMini=now;mini()}
  requestAnimationFrame(loop)}
 setInterval(()=>{if(S.running)save()},6000);

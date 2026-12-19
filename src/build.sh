@@ -14,7 +14,7 @@ fi
 { cat head.html
   echo '<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>'
   echo '<script>'; echo '{'
-  cat data.js $EXTRA game1.js ft4_build.js ft4_looks.js ft4_tower.js ft4_hero.js ft4_sky.js game2.js game3.js game4.js game5.js game6.js game7.js ft4_audio.js game8.js
+  cat data.js $EXTRA game1.js ft4_build.js ft4_looks.js ft4_tower.js ft4_hero.js ft4_sky.js game2.js game3.js game4.js game5.js game6.js game7.js ft4_audio.js gfx.js game8.js
   echo '}'; echo '</script>'; echo '</body></html>'; } > ft$N.html
 rm -f _w4.js _w5.js _w6.js
 # syntax check (needs node)

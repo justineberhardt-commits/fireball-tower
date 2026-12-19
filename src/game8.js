@@ -104,7 +104,7 @@ $('startB').onclick=()=>{au();teamFix();$('title').hidden=true;P.started=true;S.
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(S.running&&!RT.menu&&!RT.paused&&$('title').hidden)update(dt);else if(!$('title').hidden){RT.t+=dt;RT.cy+=dt*.15;const pm=RT.player.m;pm.position.set(RT.player.x,RT.player.y,RT.player.z)}
- updCam(dt);ren.render(scene,cam);
+ updCam(dt);gfxRender(dt);
  if(now-RT.lastHud>120){RT.lastHud=now;hud()}if(now-RT.lastMini>200){RT.lastMini=now;mini()}
  requestAnimationFrame(loop)}
 setInterval(()=>{if(S.running)save()},6000);

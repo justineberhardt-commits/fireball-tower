@@ -10,7 +10,7 @@ function unlocked(w,i){if(GAME.nicolo&&WORLDS[w].nicolo&&i===2&&greatFieldDone()
 function atlasFigs(g){(RT.atlasFig||[]).forEach(o=>g.remove(o));RT.atlasFig=[];const W=WORLDS[P.world],nico=W.nicolo&&!P.freed;
   const at=nico?build({kind:'god',name:'Nicolo',god:GODS.nicolo,tier:0,col:'#c0392b',acc:'#ff8a1a',r:1}):build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});at.scale.setScalar(150);at.position.set(0,640,0);g.add(at);RT.atlasFig.push(at);
   if(at.userData.arm)at.userData.arm.rotation.x=-2.9;if(nico){const a2=build({kind:'god',name:'Atlas',god:GODS.atlas,tier:0,col:'#5a4a3a',acc:'#c0c0c0',r:1});a2.scale.setScalar(150);a2.position.set(330,600,60);a2.rotation.y=-.5;g.add(a2);RT.atlasFig.push(a2)}}
-function loadWorld(w,surf){RT.atl=null;RT.towns=[];
+function loadWorld(w,surf){RT.atl=null;RT.waterMs=[];RT.swayG=[];RT.towns=[];
  P.world=w;RT.surf=!!surf&&!!WORLDS[w].surf;P.surf=RT.surf;const W=RT.W=RT.surf?Object.assign({},WORLDS[w],WORLDS[w].surf):WORLDS[w];setWS(W.ws||GAME.ws||3300);clearEnts();
  if(WG){scene.remove(WG);}
  FLATS=[[0,0,420]];PATHS=[];LANDS=[];RT.stairs=null;const SKY=!RT.surf&&(WORLDS[w+1]&&WORLDS[w+1].viaStairs||W.skyIdx!=null);if(SKY){RT.stairs={x:-520,z:-320,h:300,base:0};FLATS.push([-520,-320,260])}
@@ -65,7 +65,7 @@ function loadWorld(w,surf){RT.atl=null;RT.towns=[];
  // whirlpool between the sea and the surface
  WHIRL=null;if(WORLDS[w].surf){WHIRL=new T.Group();WHIRL.position.set(0,hgt(0,240)+2,240);WG.add(WHIRL);for(let i=0;i<6;i++){const t=M3(new T.TorusGeometry(22+i*14,4,8,40),SM(i%2?0x6ad1ff:0x2a8fd8,{e:0x2a6aa0,ei:.6,op:.8}),WHIRL,1,1,1,0,2+i*2,0);t.rotation.x=Math.PI/2}
   M3(new T.CircleGeometry(20,24),SM(0x04121e),WHIRL,1,1,1,0,1,0).rotation.x=-Math.PI/2}
- if(W.water){const wm=M3(new T.PlaneGeometry(WS*2.6,WS*2.6),SM(W.waterCol||0x2f8fd8,{op:.78,r:.15,m:.2,e:W.waterCol?W.waterCol:0,ei:.25}),WG,1,1,1,0,W.water,0);wm.rotation.x=-Math.PI/2;wm.castShadow=false}
+ if(W.water){const wm=M3(new T.PlaneGeometry(WS*2.6,WS*2.6),SM(W.waterCol||0x2f8fd8,{op:.78,r:.15,m:.2,e:W.waterCol?W.waterCol:0,ei:.25}),WG,1,1,1,0,W.water,0);wm.rotation.x=-Math.PI/2;wm.castShadow=false;gfxWater(wm)}
  if(RT.stairs){const S=RT.stairs,sg=new T.Group();sg.position.set(S.x,0,S.z);WG.add(sg);const st=SM(0xe8e4f0,{r:.6}),gold=SM(0xffd23f,{m:.5,r:.3});
   M3(CYL(),st,sg,52,S.h,52,0,S.h/2,0);M3(CYL(),gold,sg,58,6,58,0,S.h+3,0);const N=34;
   for(let i=0;i<N;i++){const a=(i+.5)/N*Math.PI*2*.92,y=(i+1)/N*S.h;const b=M3(BOX(),st,sg,92,8,30,Math.cos(a)*100,y-4,Math.sin(a)*100);b.rotation.y=-a;if(i%4===0){const pst=M3(CYL(),gold,sg,3,40,3,Math.cos(a)*146,y+16,Math.sin(a)*146)}}
